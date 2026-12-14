@@ -3,13 +3,14 @@ import { Atom } from 'lucide-react';
 import { SimulationLimitationsPanel } from './components/SimulationLimitationsPanel';
 import { Chapter1Problem } from './pages/Chapter1Problem';
 import { Chapter2Kernels } from './pages/Chapter2Kernels';
+import { Chapter3VQC } from './pages/Chapter3VQC';
 
 type ChapterId = 1 | 2 | 3 | 4;
 
 const CHAPTERS: readonly { id: ChapterId; label: string; ready: boolean }[] = [
   { id: 1, label: '1. The Problem', ready: true },
   { id: 2, label: '2. Quantum Kernels', ready: true },
-  { id: 3, label: '3. Variational Circuits', ready: false },
+  { id: 3, label: '3. Variational Circuits', ready: true },
   { id: 4, label: '4. Barren Plateaus', ready: false },
 ];
 
@@ -67,7 +68,11 @@ export default function App() {
           <Chapter2Kernels onNext={() => setActiveChapter(3)} />
         )}
 
-        {activeChapter > 2 && (
+        {activeChapter === 3 && (
+          <Chapter3VQC onNext={() => setActiveChapter(4)} />
+        )}
+
+        {activeChapter > 3 && (
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-8 text-center space-y-2">
             <p className="text-sm font-medium text-slate-200">
               Chapter {activeChapter} will be implemented in the next step.
