@@ -9,6 +9,11 @@ import type {
   PlateauWorkerRequest,
   PlateauWorkerResponse,
 } from '../workers/plateau.worker';
+import {
+  ChapterTeachingIntro,
+  ChapterTeachingOutro,
+} from '../components/ChapterTeachingShell';
+import { GlossaryTerm } from '../components/GlossaryTerm';
 import { PlotlyChart } from '../components/PlotlyChart';
 
 interface QubitVariancePoint {
@@ -225,6 +230,28 @@ export function Chapter4Plateaus() {
 
   return (
     <div className="space-y-6">
+      <ChapterTeachingIntro
+        goal="Observe how gradient variance across random initializations scales with qubit count, depth, and global vs. local cost functions."
+        tryThis="Run the 200-init sweep with Global cost at depth L=4, then switch to Local cost with the same seed and depth and compare the log-scale variance curve."
+        mathContent={
+          <div className="space-y-1.5">
+            <p>
+              <strong>Global cost:</strong>{' '}
+              <code>C_G = 1 − |⟨0…0|ψ⟩|²</code>. For deep random circuits
+              approximating 2-designs, McClean et al. (2018) proved{' '}
+              <code>Var[∂C_G/∂θ₀]</code> decays exponentially in qubit count{' '}
+              <code>n</code>.
+            </p>
+            <p>
+              <strong>Local cost (Cerezo et al. 2021):</strong>{' '}
+              <code>C_L = 1 − (1/n) Σ_q P(q = |0⟩)</code>, which avoids
+              exponentially vanishing gradients at shallow depths{' '}
+              <code>L = O(log n)</code>.
+            </p>
+          </div>
+        }
+      />
+
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -270,10 +297,17 @@ export function Chapter4Plateaus() {
         <p className="text-sm text-slate-300 leading-relaxed max-w-4xl">
           Following <strong>McClean et al. (2018)</strong>, we initialize{' '}
           <code>RY(π/4)</code> on every qubit followed by <em>L</em> layers of
-          random-axis rotations and a <code>CZ</code> ladder, and measure the
-          sample variance of a first-layer gradient over {NUM_INITS} random
-          initializations. A barren plateau is a{' '}
-          <strong>statistical property over initializations</strong>—not a
+          random-axis rotations and a <code>CZ</code> ladder, and measure the{' '}
+          <GlossaryTerm
+            term="unbiased sample variance"
+            definition="The sample variance computed with denominator M − 1 over M = 200 independent random circuit initializations."
+          />{' '}
+          of a first-layer gradient over {NUM_INITS} random initializations. A{' '}
+          <GlossaryTerm
+            term="barren plateau"
+            definition="A statistical phenomenon where the variance of cost-function gradients across random initializations shrinks rapidly with qubit count and depth, making random starts hard to train."
+          />{' '}
+          is a <strong>statistical property over initializations</strong>—not a
           single flat picture—where the typical gradient shrinks as system size
           and depth grow, especially for a global cost vs. a local cost (
           <strong>Cerezo et al. 2021</strong>).
@@ -450,6 +484,21 @@ export function Chapter4Plateaus() {
           </div>
         </div>
       </section>
+
+      <ChapterTeachingOutro
+        whatYouSaw="As qubit count increases, the global cost's gradient variance drops steeply on the log-scale plot, and the 8-qubit landscape looks noticeably flatter on the [0, 1] scale than the 2-qubit landscape. Local costs preserve larger gradient variance at shallow depths, though deep circuits still flatten."
+        quiz={{
+          prompt: 'What does a barren plateau mean for training a variational circuit?',
+          options: [
+            'Every single point in parameter space has exact gradient zero.',
+            'Across random initializations, the variance of gradients shrinks rapidly with qubit count, so most random starts sit on nearly flat regions.',
+            'The circuit has too few parameters to run.',
+          ],
+          correctIndex: 1,
+          explanation:
+            'A barren plateau is a statistical concentration property over random initializations: the mean gradient is zero and its variance decays with system size.',
+        }}
+      />
     </div>
   );
 }

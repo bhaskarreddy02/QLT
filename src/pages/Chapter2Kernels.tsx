@@ -16,6 +16,11 @@ import {
   encodeFeatureMap,
 } from '../quantum/kernel';
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
+import {
+  ChapterTeachingIntro,
+  ChapterTeachingOutro,
+} from '../components/ChapterTeachingShell';
+import { GlossaryTerm } from '../components/GlossaryTerm';
 import { KernelHeatmap } from '../components/KernelHeatmap';
 import { MetricsCard } from '../components/MetricsCard';
 import { Quantum3DProjection } from '../components/Quantum3DProjection';
@@ -153,6 +158,27 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
 
   return (
     <div className="space-y-6">
+      <ChapterTeachingIntro
+        goal="See how encoding 2D data into quantum states defines a similarity kernel K(x, x′) that an SVM can use alongside classical RBF."
+        tryThis="Compare (a) RY angle encoding vs. (b) ZZFeatureMap on Circles and XOR. Notice that classical RBF often matches or beats the quantum kernel on these 2D tasks!"
+        mathContent={
+          <div className="space-y-1.5">
+            <p>
+              The quantum kernel is the fidelity{' '}
+              <code>K(x, x′) = |⟨φ(x)|φ(x′)⟩|²</code>.
+            </p>
+            <p>
+              For <strong>(a) RY(x₁), RY(x₂)</strong>, the state is a product
+              state, so{' '}
+              <code>K(x, x′) = cos²((x₁ − x₁′)/2) · cos²((x₂ − x₂′)/2)</code>.
+              For <strong>(b) ZZFeatureMap</strong>, entangling{' '}
+              <code>CNOT–RZ(2(π−x₁)(π−x₂))–CNOT</code> blocks introduce
+              correlations between features.
+            </p>
+          </div>
+        }
+      />
+
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -182,9 +208,18 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         </div>
 
         <p className="text-sm text-slate-300 leading-relaxed max-w-4xl">
-          A quantum feature map encodes a 2D point{' '}
-          <code className="text-cyan-300">x</code> into a 2-qubit quantum state{' '}
-          <code className="text-cyan-300">|φ(x)⟩</code>. The quantum kernel{' '}
+          A{' '}
+          <GlossaryTerm
+            term="quantum feature map"
+            definition="A parameterized quantum circuit U(x) that maps classical inputs x into a quantum state |φ(x)⟩."
+          />{' '}
+          encodes a 2D point <code className="text-cyan-300">x</code> into a
+          2-qubit quantum state{' '}
+          <code className="text-cyan-300">|φ(x)⟩</code>. The{' '}
+          <GlossaryTerm
+            term="quantum kernel"
+            definition="The squared overlap K(x, x′) = |⟨φ(x)|φ(x′)⟩|² between two encoded quantum states, measuring their similarity in [0, 1]."
+          />{' '}
           <code className="text-violet-300">K(x, x′) = |⟨φ(x)|φ(x′)⟩|²</code>{' '}
           measures how much two encoded states overlap, and we feed that kernel
           matrix into the exact same SMO solver as our classical RBF baseline.
@@ -368,6 +403,22 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
           />
         </div>
       </section>
+
+      <ChapterTeachingOutro
+        whatYouSaw="When a kernel separates the classes well, the class-sorted kernel matrix shows bright blocks on the diagonal and dark off-diagonal blocks. Notice that a well-tuned classical RBF SVM also solves these 2D problems accurately—a quantum kernel does not automatically outperform classical kernels."
+        quiz={{
+          prompt:
+            'Why is the (a) RY(x₁), RY(x₂) feature map considered easy to simulate classically?',
+          options: [
+            'It uses 10 qubits instead of 2.',
+            'It creates an unentangled product state whose kernel is simply cos²(Δx₁/2)·cos²(Δx₂/2).',
+            'It sets all kernel entries to zero.',
+          ],
+          correctIndex: 1,
+          explanation:
+            'Without entangling gates, each qubit evolves independently, so the overlap factors into a product of single-qubit cosines.',
+        }}
+      />
 
       <div className="flex justify-end">
         <button

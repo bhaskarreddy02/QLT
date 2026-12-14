@@ -7,7 +7,12 @@ import {
   createDatasetSplit,
   trainSVM,
 } from '../ml';
+import {
+  ChapterTeachingIntro,
+  ChapterTeachingOutro,
+} from '../components/ChapterTeachingShell';
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
+import { GlossaryTerm } from '../components/GlossaryTerm';
 import { MetricsCard } from '../components/MetricsCard';
 
 interface Chapter1ProblemProps {
@@ -62,6 +67,20 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
 
   return (
     <div className="space-y-6">
+      <ChapterTeachingIntro
+        goal="Understand why linear classifiers fail on non-linearly separable data like concentric circles."
+        tryThis="Slide Noise from 0.00 to 0.30 and change the Seed—watch how the straight decision boundary can never enclose the inner ring."
+        mathContent={
+          <p>
+            A linear SVM predicts <code>sign(w₁x₁ + w₂x₂ + b)</code>. The
+            decision boundary <code>w₁x₁ + w₂x₂ + b = 0</code> is always a
+            hyperplane (a straight line in 2D), whereas separating concentric
+            circles requires a quadratic boundary like{' '}
+            <code>x₁² + x₂² = r²</code>.
+          </p>
+        }
+      />
+
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -86,13 +105,22 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
         </div>
 
         <p className="text-sm text-slate-300 leading-relaxed max-w-3xl">
-          A Linear Support Vector Machine looks for a single straight line to
-          separate two classes. On concentric circles, no straight line can
-          separate the inner ring (coral) from the outer ring (teal), so its
-          test accuracy hovers near random guessing. To solve this, machine
-          learning maps the 2D inputs into a richer feature space where a flat
-          boundary becomes curved back in 2D—next, we will see how a quantum
-          circuit can act as that feature map.
+          A{' '}
+          <GlossaryTerm
+            term="Linear SVM"
+            definition="A Support Vector Machine that finds the widest-margin straight hyperplane separating two classes in the input space."
+          />{' '}
+          looks for a single straight line to separate two classes. On
+          concentric circles, no straight line can separate the inner ring
+          (coral) from the outer ring (teal), so its test accuracy hovers near
+          random guessing. To solve this, machine learning maps the 2D inputs
+          into a{' '}
+          <GlossaryTerm
+            term="feature space"
+            definition="A transformed coordinate space where curved patterns in the original 2D inputs become linearly separable."
+          />{' '}
+          where a flat boundary becomes curved back in 2D—next, we will see how
+          a quantum circuit can act as that feature map.
         </p>
 
         <div className="flex flex-wrap items-center gap-6 pt-1 text-sm">
@@ -154,6 +182,22 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
           </button>
         </div>
       </div>
+
+      <ChapterTeachingOutro
+        whatYouSaw="No matter how you tune noise or seed, a straight line splits both circles roughly in half, yielding ~50% test accuracy."
+        quiz={{
+          prompt:
+            'Why does a Linear SVM fail on concentric circles even with zero noise?',
+          options: [
+            'The SMO optimizer did not run enough iterations.',
+            'No straight line in 2D can separate an inner circle from a surrounding outer ring.',
+            'Standardizing features removes the class labels.',
+          ],
+          correctIndex: 1,
+          explanation:
+            'Concentric circles are not linearly separable in 2D; a straight hyperplane must cut through the outer ring to reach the inner ring.',
+        }}
+      />
     </div>
   );
 }

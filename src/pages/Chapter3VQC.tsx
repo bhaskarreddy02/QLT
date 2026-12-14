@@ -27,8 +27,13 @@ import type {
   VqcWorkerRequest,
   VqcWorkerResponse,
 } from '../workers/vqc.worker';
+import {
+  ChapterTeachingIntro,
+  ChapterTeachingOutro,
+} from '../components/ChapterTeachingShell';
 import { CircuitDiagram } from '../components/CircuitDiagram';
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
+import { GlossaryTerm } from '../components/GlossaryTerm';
 import { LossSurfacePlot } from '../components/LossSurfacePlot';
 import { MetricsCard } from '../components/MetricsCard';
 import { PlotlyChart } from '../components/PlotlyChart';
@@ -313,6 +318,26 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
 
   return (
     <div className="space-y-6">
+      <ChapterTeachingIntro
+        goal="Learn how a parameterized quantum circuit is trained with exact parameter-shift gradients and Adam, and why initialization and data re-uploading matter."
+        tryThis="Train on Circles with Data Re-uploading ON vs. OFF, drag the manual sliders to watch the boundary morph, and click 'Try 10 random starts' to see different local minima."
+        mathContent={
+          <div className="space-y-1.5">
+            <p>
+              For a rotation gate <code>R(θ) = exp(-i θ P / 2)</code>, the
+              exact gradient of <code>f(x; θ) = ⟨Z₀⟩</code> is given by the{' '}
+              <strong>parameter-shift rule</strong>:{' '}
+              <code>∂f/∂θₖ = ½ [f(θₖ + π/2) − f(θₖ − π/2)]</code>.
+            </p>
+            <p>
+              With MSE loss <code>L = (1/N) Σᵢ (f(xᵢ; θ) − yᵢ)²</code>, the
+              gradient is{' '}
+              <code>∂L/∂θₖ = (2/N) Σᵢ (f(xᵢ; θ) − yᵢ) · ∂f(xᵢ; θ)/∂θₖ</code>.
+            </p>
+          </div>
+        }
+      />
+
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -364,13 +389,24 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         </div>
 
         <p className="text-sm text-slate-300 leading-relaxed max-w-4xl">
-          Instead of a fixed kernel, a Variational Quantum Classifier (VQC)
-          trains rotation angles{' '}
-          <code className="text-cyan-300">θ</code> inside a parameterized circuit
-          using the exact <strong>parameter-shift rule</strong> and Adam. Notice
-          how <strong>data re-uploading</strong> lets even a shallow 2-qubit
-          circuit represent curved boundaries—and how different random
-          initializations can land in different local minima.
+          Instead of a fixed kernel, a{' '}
+          <GlossaryTerm
+            term="Variational Quantum Classifier (VQC)"
+            definition="A hybrid quantum-classical model where a quantum circuit's rotation angles θ are tuned by a classical optimizer (Adam) to minimize a loss function."
+          />{' '}
+          trains rotation angles <code className="text-cyan-300">θ</code> inside
+          a parameterized circuit using the exact{' '}
+          <GlossaryTerm
+            term="parameter-shift rule"
+            definition="A hardware-compatible formula that computes exact derivatives of quantum expectation values by evaluating the circuit at θ ± π/2."
+          />{' '}
+          and Adam. Notice how{' '}
+          <GlossaryTerm
+            term="data re-uploading"
+            definition="Re-encoding the input features before every variational layer, allowing shallow circuits to express higher-frequency decision boundaries."
+          />{' '}
+          lets even a shallow 2-qubit circuit represent curved boundaries—and how
+          different random initializations can land in different local minima.
         </p>
 
         {workerError && (
@@ -642,6 +678,22 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
           </div>
         )}
       </section>
+
+      <ChapterTeachingOutro
+        whatYouSaw="Data re-uploading dramatically increases expressivity on Circles and XOR, while 'Try 10 random starts' shows that non-convex quantum loss landscapes can trap different initializations at different final losses."
+        quiz={{
+          prompt:
+            'How does the parameter-shift rule compute ∂⟨Z₀⟩/∂θₖ for a Pauli rotation gate?',
+          options: [
+            'By using an infinitesimal step ε = 10⁻⁷.',
+            'By taking ½ [f(θₖ + π/2) − f(θₖ − π/2)], which is exact.',
+            'By setting all other parameters to zero.',
+          ],
+          correctIndex: 1,
+          explanation:
+            'Because single-qubit Pauli rotations have eigenvalues ±1/2, shifting the angle by ±π/2 yields the exact analytical derivative.',
+        }}
+      />
 
       <div className="flex justify-end">
         <button

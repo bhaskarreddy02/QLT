@@ -5,18 +5,22 @@ import { Chapter1Problem } from './pages/Chapter1Problem';
 import { Chapter2Kernels } from './pages/Chapter2Kernels';
 import { Chapter3VQC } from './pages/Chapter3VQC';
 import { Chapter4Plateaus } from './pages/Chapter4Plateaus';
+import { CircuitExplorer } from './pages/CircuitExplorer';
+import { ModelLeaderboard } from './pages/ModelLeaderboard';
 
-type ChapterId = 1 | 2 | 3 | 4;
+type TabId = 1 | 2 | 3 | 4 | 'explorer' | 'leaderboard';
 
-const CHAPTERS: readonly { id: ChapterId; label: string; ready: boolean }[] = [
-  { id: 1, label: '1. The Problem', ready: true },
-  { id: 2, label: '2. Quantum Kernels', ready: true },
-  { id: 3, label: '3. Variational Circuits', ready: true },
-  { id: 4, label: '4. Barren Plateaus', ready: true },
+const TABS: readonly { id: TabId; label: string }[] = [
+  { id: 1, label: '1. The Problem' },
+  { id: 2, label: '2. Quantum Kernels' },
+  { id: 3, label: '3. Variational Circuits' },
+  { id: 4, label: '4. Barren Plateaus' },
+  { id: 'explorer', label: 'Circuit Explorer' },
+  { id: 'leaderboard', label: 'Leaderboard' },
 ];
 
 export default function App() {
-  const [activeChapter, setActiveChapter] = useState<ChapterId>(1);
+  const [activeTab, setActiveTab] = useState<TabId>(1);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -36,21 +40,21 @@ export default function App() {
             </div>
           </div>
 
-          <nav aria-label="Chapters" className="flex flex-wrap gap-1.5">
-            {CHAPTERS.map((ch) => {
-              const isActive = activeChapter === ch.id;
+          <nav aria-label="Chapters and tools" className="flex flex-wrap gap-1.5">
+            {TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
               return (
                 <button
-                  key={ch.id}
+                  key={String(tab.id)}
                   type="button"
-                  onClick={() => setActiveChapter(ch.id)}
+                  onClick={() => setActiveTab(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border border-transparent'
                   }`}
                 >
-                  {ch.label}
+                  {tab.label}
                 </button>
               );
             })}
@@ -61,19 +65,18 @@ export default function App() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <SimulationLimitationsPanel />
 
-        {activeChapter === 1 && (
-          <Chapter1Problem onNext={() => setActiveChapter(2)} />
+        {activeTab === 1 && (
+          <Chapter1Problem onNext={() => setActiveTab(2)} />
         )}
-
-        {activeChapter === 2 && (
-          <Chapter2Kernels onNext={() => setActiveChapter(3)} />
+        {activeTab === 2 && (
+          <Chapter2Kernels onNext={() => setActiveTab(3)} />
         )}
-
-        {activeChapter === 3 && (
-          <Chapter3VQC onNext={() => setActiveChapter(4)} />
+        {activeTab === 3 && (
+          <Chapter3VQC onNext={() => setActiveTab(4)} />
         )}
-
-        {activeChapter === 4 && <Chapter4Plateaus />}
+        {activeTab === 4 && <Chapter4Plateaus />}
+        {activeTab === 'explorer' && <CircuitExplorer />}
+        {activeTab === 'leaderboard' && <ModelLeaderboard />}
       </main>
     </div>
   );
