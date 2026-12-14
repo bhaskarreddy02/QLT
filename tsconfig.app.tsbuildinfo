@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/quantum/complex.ts","./src/quantum/gates.ts","./src/quantum/index.ts","./src/quantum/prng.ts","./src/quantum/statevector.ts","./tests/quantum.test.ts"],"version":"5.9.3"}
