@@ -90,7 +90,7 @@ export function ChapterTeachingOutro({ whatYouSaw, quiz }: ChapterOutroProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div className="rounded-xl border border-blue-200 bg-white p-5 shadow-xs flex items-start gap-3 border-l-4 border-l-blue-600">
+      <div className="rounded-xl border border-blue-200 bg-white p-5 shadow-xs flex items-start gap-3">
         <Lightbulb className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
         <div className="text-xs leading-relaxed space-y-1.5">
           <span className="font-semibold text-blue-900 uppercase tracking-wider block">
