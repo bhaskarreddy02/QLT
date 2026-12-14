@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Atom } from 'lucide-react';
+import { Atom, BookOpen } from 'lucide-react';
 import { SimulationLimitationsPanel } from './components/SimulationLimitationsPanel';
+import { WelcomeOverview } from './components/WelcomeOverview';
 import { Chapter1Problem } from './pages/Chapter1Problem';
 import { Chapter2Kernels } from './pages/Chapter2Kernels';
 import { Chapter3VQC } from './pages/Chapter3VQC';
@@ -21,6 +22,7 @@ const TABS: readonly { id: TabId; label: string }[] = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>(1);
+  const [showWelcome, setShowWelcome] = useState(true);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-800">
@@ -58,11 +60,27 @@ export default function App() {
                 </button>
               );
             })}
+            {!showWelcome && (
+              <button
+                type="button"
+                onClick={() => setShowWelcome(true)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                Basics
+              </button>
+            )}
           </nav>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {showWelcome && (
+          <WelcomeOverview
+            onDismiss={() => setShowWelcome(false)}
+            onNavigate={(tab) => setActiveTab(tab)}
+          />
+        )}
         <SimulationLimitationsPanel />
 
         {activeTab === 1 && (
