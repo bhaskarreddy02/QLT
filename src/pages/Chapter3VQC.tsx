@@ -535,9 +535,22 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
             <h3 className="text-sm font-semibold text-slate-900">
               Manual Parameter Sliders (drag to update boundary live)
             </h3>
-            <span className="text-[11px] font-mono text-slate-500">
-              [-π, π]
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const nextSeed = seed + 1;
+                  setSeed(nextSeed);
+                  resetParameters(depth, nextSeed, reupload, dataset);
+                }}
+                className="rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 px-2 py-1 text-[11px] font-medium text-blue-700 transition-colors cursor-pointer"
+              >
+                New Random θ
+              </button>
+              <span className="text-[11px] font-mono text-slate-500">
+                [-π, π]
+              </span>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
             {params.map((val, idx) => {

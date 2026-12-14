@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import {
+  type DatasetName,
   type ModelEvaluation,
   computeAccuracy,
   computeConfusionMatrix,
@@ -25,19 +26,20 @@ const DEFAULT_SEED = 42;
 const DEFAULT_NOISE = 0.1;
 
 export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
+  const [dataset, setDataset] = useState<DatasetName>('circles');
   const [seed, setSeed] = useState(DEFAULT_SEED);
   const [noise, setNoise] = useState(DEFAULT_NOISE);
 
   const split = useMemo(
     () =>
       createDatasetSplit({
-        name: 'circles',
+        name: dataset,
         nSamples: 160,
         noise,
         seed,
         trainRatio: 0.75,
       }),
-    [noise, seed]
+    [dataset, noise, seed]
   );
 
   const { linearModel, linearEval } = useMemo(() => {
@@ -82,6 +84,7 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
           <button
             type="button"
             onClick={() => {
+              setDataset('circles');
               setSeed(DEFAULT_SEED);
               setNoise(DEFAULT_NOISE);
             }}
@@ -112,6 +115,18 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
         </p>
 
         <div className="flex flex-wrap items-center gap-6 pt-2 border-t border-slate-100 text-sm">
+          <label className="flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-600">Shape</span>
+            <select
+              value={dataset}
+              onChange={(e) => setDataset(e.target.value as DatasetName)}
+              className="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-900"
+            >
+              <option value="circles">Circles</option>
+              <option value="xor">XOR</option>
+            </select>
+          </label>
+
           <label className="flex items-center gap-3">
             <span className="text-xs font-medium text-slate-600">Noise</span>
             <input

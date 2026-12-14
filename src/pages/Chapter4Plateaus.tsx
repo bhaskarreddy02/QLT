@@ -80,6 +80,20 @@ export function Chapter4Plateaus() {
       setIsRunning(false);
     };
 
+    // Auto-start an initial sweep so the page is immediately alive and populated
+    runIdRef.current += 1;
+    setIsRunning(true);
+    worker.postMessage({
+      type: 'run_sweep',
+      runId: runIdRef.current,
+      minQubits: MIN_QUBITS,
+      maxQubits: MAX_QUBITS,
+      depth: DEFAULT_DEPTH,
+      numInits: NUM_INITS,
+      costType: DEFAULT_COST,
+      seed: DEFAULT_SEED,
+    } satisfies PlateauWorkerRequest);
+
     return () => {
       runIdRef.current += 1;
       worker.terminate();
