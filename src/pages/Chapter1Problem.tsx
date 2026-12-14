@@ -14,6 +14,7 @@ import {
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { MetricsCard } from '../components/MetricsCard';
+import { WorkflowAnimation } from '../components/WorkflowAnimation';
 
 interface Chapter1ProblemProps {
   onNext: () => void;
@@ -197,6 +198,37 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
           explanation:
             'Concentric circles are not linearly separable in 2D; a straight hyperplane must cut through the outer ring to reach the inner ring.',
         }}
+      />
+
+      <WorkflowAnimation
+        heading="How the Linear SVM Processes Your Inputs"
+        subtitle="Watch how 2D coordinates flow from the dataset into a straight decision boundary."
+        steps={[
+          {
+            title: 'Sample 2D Points',
+            inputTag: '(x₁, x₂), y',
+            detail:
+              'Your Seed and Noise sliders generate 160 concentric circle points and split them into 75% train and 25% test sets.',
+          },
+          {
+            title: 'Train-Only Scaling',
+            inputTag: '(x − μ) / σ',
+            detail:
+              'Mean μ and std σ are computed strictly on the training points and applied to both splits without test leakage.',
+          },
+          {
+            title: 'Linear Dot Product',
+            inputTag: 'w · x + b',
+            detail:
+              'The SMO solver optimizes support-vector weights to form a single straight hyperplane w₁x₁ + w₂x₂ + b = 0.',
+          },
+          {
+            title: 'Class Prediction',
+            inputTag: 'sign(score)',
+            detail:
+              'Points on one side are predicted +1 (ocean blue) and the other −1 (coral), which cuts across both rings.',
+          },
+        ]}
       />
     </div>
   );

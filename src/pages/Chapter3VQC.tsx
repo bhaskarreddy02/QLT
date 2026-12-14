@@ -37,6 +37,7 @@ import { GlossaryTerm } from '../components/GlossaryTerm';
 import { LossSurfacePlot } from '../components/LossSurfacePlot';
 import { MetricsCard } from '../components/MetricsCard';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { WorkflowAnimation } from '../components/WorkflowAnimation';
 
 interface Chapter3VQCProps {
   onNext: () => void;
@@ -688,6 +689,37 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
           explanation:
             'Because single-qubit Pauli rotations have eigenvalues ±1/2, shifting the angle by ±π/2 yields the exact analytical derivative.',
         }}
+      />
+
+      <WorkflowAnimation
+        heading="How the Variational Circuit Learns from Data"
+        subtitle="The hybrid quantum-classical loop running inside the Web Worker."
+        steps={[
+          {
+            title: 'Encode Data',
+            inputTag: 'RY(x₁), RY(x₂)',
+            detail:
+              'Each training point (x₁, x₂) is encoded into the 2-qubit state—once at the start, or before every layer when Data Re-uploading is ON.',
+          },
+          {
+            title: 'Trainable Ansatz',
+            inputTag: 'L Layers U(θ)',
+            detail:
+              'Your Depth slider sets L layers of RY, RZ rotations and CNOT entanglement controlled by 4L parameters θ.',
+          },
+          {
+            title: 'Expectation & Loss',
+            inputTag: '⟨Z₀⟩ vs y',
+            detail:
+              'We measure ⟨Z₀⟩ ∈ [−1, 1] and compute Mean Squared Error against the true ±1 labels.',
+          },
+          {
+            title: 'Shift & Adam Update',
+            inputTag: 'θ ± π/2',
+            detail:
+              'Exact parameter-shift gradients are fed to Adam in a background Web Worker to update θ and trace the 2D loss slice.',
+          },
+        ]}
       />
 
       <div className="flex justify-end">

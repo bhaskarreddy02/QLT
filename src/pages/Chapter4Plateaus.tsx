@@ -15,6 +15,7 @@ import {
 } from '../components/ChapterTeachingShell';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { WorkflowAnimation } from '../components/WorkflowAnimation';
 
 interface QubitVariancePoint {
   numQubits: number;
@@ -504,6 +505,37 @@ export function Chapter4Plateaus() {
           explanation:
             'A barren plateau is a statistical concentration property over random initializations: the mean gradient is zero and its variance decays with system size.',
         }}
+      />
+
+      <WorkflowAnimation
+        heading="How the Barren Plateau Experiment Works"
+        subtitle="Measuring gradient concentration across 200 random initializations per qubit count."
+        steps={[
+          {
+            title: '200 Random Seeds',
+            inputTag: 'Axes & θ ∈ [0, 2π)',
+            detail:
+              'For each qubit count n = 2..10, the worker draws 200 independent random rotation axes (X/Y/Z) and angles.',
+          },
+          {
+            title: 'McClean Circuit',
+            inputTag: 'RY(π/4) + L Layers',
+            detail:
+              'Initializes RY(π/4) on all n qubits, then applies L layers of random rotations and a CZ ladder.',
+          },
+          {
+            title: 'Global vs. Local Cost',
+            inputTag: 'C_G or C_L',
+            detail:
+              'Evaluates either Global cost 1 − P(|0…0⟩) or Local cost 1 − mean P(qᵢ = |0⟩) under identical settings.',
+          },
+          {
+            title: 'Log-Scale Variance',
+            inputTag: 'Var[∂C/∂θ₀]',
+            detail:
+              'Computes exact first-layer parameter-shift gradients and plots their unbiased sample variance on a log scale.',
+          },
+        ]}
       />
     </div>
   );

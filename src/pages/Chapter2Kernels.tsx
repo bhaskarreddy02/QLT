@@ -24,6 +24,7 @@ import { GlossaryTerm } from '../components/GlossaryTerm';
 import { KernelHeatmap } from '../components/KernelHeatmap';
 import { MetricsCard } from '../components/MetricsCard';
 import { Quantum3DProjection } from '../components/Quantum3DProjection';
+import { WorkflowAnimation } from '../components/WorkflowAnimation';
 
 interface Chapter2KernelsProps {
   onNext: () => void;
@@ -419,6 +420,37 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
           explanation:
             'Without entangling gates, each qubit evolves independently, so the overlap factors into a product of single-qubit cosines.',
         }}
+      />
+
+      <WorkflowAnimation
+        heading="How Quantum Kernels Turn Inputs into Curved Boundaries"
+        subtitle="From 2D coordinates to quantum state overlaps and an SMO classifier."
+        steps={[
+          {
+            title: '2D Scaled Inputs',
+            inputTag: 'x, x′ ∈ ℝ²',
+            detail:
+              'Every training and test point uses the exact same dataset, seed, and train-only standardization as the classical baselines.',
+          },
+          {
+            title: 'Quantum Feature Map',
+            inputTag: '|φ(x)⟩',
+            detail:
+              'Gates (RY angle encoding or ZZFeatureMap with your chosen Reps) map each 2D point into a 2-qubit statevector.',
+          },
+          {
+            title: 'State Overlap Kernel',
+            inputTag: '|⟨φ(x)|φ(x′)⟩|²',
+            detail:
+              'Computing the squared inner product between all pairs builds the N×N Gram matrix shown in the heatmap.',
+          },
+          {
+            title: 'SMO Decision Boundary',
+            inputTag: 'Precomputed SVM',
+            detail:
+              'The same SMO solver uses that quantum Gram matrix to draw a curved boundary back in 2D and score test points.',
+          },
+        ]}
       />
 
       <div className="flex justify-end">
