@@ -319,7 +319,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="inline-block rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
-              Chapter 3 · Train a Variational Circuit
+              Variational Quantum Circuits
             </span>
             <h2 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
               Parameter-shift gradients &amp; Adam optimization

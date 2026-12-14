@@ -11,10 +11,10 @@ import { ModelLeaderboard } from './pages/ModelLeaderboard';
 type TabId = 1 | 2 | 3 | 4 | 'explorer' | 'leaderboard';
 
 const TABS: readonly { id: TabId; label: string }[] = [
-  { id: 1, label: '1. The Problem' },
-  { id: 2, label: '2. Quantum Kernels' },
-  { id: 3, label: '3. Variational Circuits' },
-  { id: 4, label: '4. Barren Plateaus' },
+  { id: 1, label: 'The Problem' },
+  { id: 2, label: 'Quantum Kernels' },
+  { id: 3, label: 'Variational Circuits' },
+  { id: 4, label: 'Barren Plateaus' },
   { id: 'explorer', label: 'Circuit Explorer' },
   { id: 'leaderboard', label: 'Leaderboard' },
 ];
