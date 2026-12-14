@@ -13,6 +13,7 @@ import {
   ChapterTeachingIntro,
   ChapterTeachingOutro,
 } from '../components/ChapterTeachingShell';
+import { BarrenPlateauSvg } from '../components/ConceptVisuals';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { PlotlyChart } from '../components/PlotlyChart';
 import { WorkflowAnimation } from '../components/WorkflowAnimation';
@@ -510,6 +511,7 @@ export function Chapter4Plateaus() {
       <WorkflowAnimation
         heading="How the Barren Plateau Experiment Works"
         subtitle="Measuring gradient concentration across 200 random initializations per qubit count."
+        visual={<BarrenPlateauSvg />}
         steps={[
           {
             title: '200 Random Seeds',

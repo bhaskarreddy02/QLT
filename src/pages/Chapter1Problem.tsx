@@ -11,6 +11,7 @@ import {
   ChapterTeachingIntro,
   ChapterTeachingOutro,
 } from '../components/ChapterTeachingShell';
+import { BoundaryConceptSvg } from '../components/ConceptVisuals';
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { MetricsCard } from '../components/MetricsCard';
@@ -203,6 +204,7 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
       <WorkflowAnimation
         heading="How the Linear SVM Processes Your Inputs"
         subtitle="Watch how 2D coordinates flow from the dataset into a straight decision boundary."
+        visual={<BoundaryConceptSvg />}
         steps={[
           {
             title: 'Sample 2D Points',

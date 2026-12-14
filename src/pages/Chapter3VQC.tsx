@@ -32,6 +32,7 @@ import {
   ChapterTeachingOutro,
 } from '../components/ChapterTeachingShell';
 import { CircuitDiagram } from '../components/CircuitDiagram';
+import { VariationalPulseSvg } from '../components/ConceptVisuals';
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { LossSurfacePlot } from '../components/LossSurfacePlot';
@@ -694,6 +695,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
       <WorkflowAnimation
         heading="How the Variational Circuit Learns from Data"
         subtitle="The hybrid quantum-classical loop running inside the Web Worker."
+        visual={<VariationalPulseSvg />}
         steps={[
           {
             title: 'Encode Data',

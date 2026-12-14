@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 
 export interface WorkflowStep {
@@ -11,6 +11,7 @@ interface WorkflowAnimationProps {
   heading: string;
   subtitle: string;
   steps: readonly [WorkflowStep, WorkflowStep, WorkflowStep, WorkflowStep];
+  visual?: ReactNode;
 }
 
 /**
@@ -21,6 +22,7 @@ export function WorkflowAnimation({
   heading,
   subtitle,
   steps,
+  visual,
 }: WorkflowAnimationProps) {
   const [activeStep, setActiveStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -126,24 +128,28 @@ export function WorkflowAnimation({
         })}
       </div>
 
-      {/* Live step explanation banner */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-between gap-4">
-        <div className="text-xs text-slate-700 leading-relaxed">
-          <span className="font-semibold text-blue-800 mr-1.5">
-            Step {activeStep + 1} ({current.title}):
-          </span>
-          {current.detail}
+      {/* Live step explanation banner + minimalist visual */}
+      <div className="flex flex-col md:flex-row items-center gap-4">
+        <div className="flex-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 flex items-center justify-between gap-4">
+          <div className="text-xs text-slate-700 leading-relaxed">
+            <span className="font-semibold text-blue-800 mr-1.5">
+              Step {activeStep + 1} ({current.title}):
+            </span>
+            {current.detail}
+          </div>
+          <div className="hidden sm:flex items-center gap-1 shrink-0">
+            {steps.map((_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === activeStep ? 'w-6 bg-blue-600' : 'w-2 bg-slate-300'
+                }`}
+              />
+            ))}
+          </div>
         </div>
-        <div className="hidden sm:flex items-center gap-1 shrink-0">
-          {steps.map((_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === activeStep ? 'w-6 bg-blue-600' : 'w-2 bg-slate-300'
-              }`}
-            />
-          ))}
-        </div>
+
+        {visual && <div className="shrink-0">{visual}</div>}
       </div>
     </section>
   );

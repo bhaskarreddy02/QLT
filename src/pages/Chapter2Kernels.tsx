@@ -19,6 +19,10 @@ import {
   ChapterTeachingIntro,
   ChapterTeachingOutro,
 } from '../components/ChapterTeachingShell';
+import {
+  FeatureMapCircuitSvg,
+  KernelOverlapSvg,
+} from '../components/ConceptVisuals';
 import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { KernelHeatmap } from '../components/KernelHeatmap';
@@ -321,6 +325,8 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
             </span>
           </div>
         )}
+
+        <FeatureMapCircuitSvg config={featureMap} />
       </div>
 
       <ChapterTeachingIntro
@@ -425,6 +431,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
       <WorkflowAnimation
         heading="How Quantum Kernels Turn Inputs into Curved Boundaries"
         subtitle="From 2D coordinates to quantum state overlaps and an SMO classifier."
+        visual={<KernelOverlapSvg />}
         steps={[
           {
             title: '2D Scaled Inputs',
