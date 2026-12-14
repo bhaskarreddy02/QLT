@@ -78,6 +78,24 @@ export default function App() {
         {activeTab === 'explorer' && <CircuitExplorer />}
         {activeTab === 'leaderboard' && <ModelLeaderboard />}
       </main>
+
+      <footer className="border-t border-slate-800/80 mt-10 py-4 px-4 sm:px-6 text-xs text-slate-400">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#fb7185] inline-block" />
+              Class −1 (Coral)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf] inline-block" />
+              Class +1 (Teal)
+            </span>
+          </div>
+          <span>
+            100% browser-computed · Seeded PRNG · Zero pre-baked results
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
