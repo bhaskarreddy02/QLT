@@ -1,151 +1,216 @@
 import { useMemo, useState } from 'react';
 import {
-  applyCNOT,
-  applyH,
-  createRng,
-  createStatevector,
-  expectationPauliString,
-  formatBasisIndex,
-  getAmplitude,
-  getProbabilities,
-  normSquared,
-  sampleMeasurements,
-} from './quantum';
+  type DatasetName,
+  type ModelEvaluation,
+  computeAccuracy,
+  computeConfusionMatrix,
+  createDatasetSplit,
+  trainSVM,
+} from './ml';
+import { DecisionBoundaryPlot } from './components/DecisionBoundaryPlot';
+import { MetricsCard } from './components/MetricsCard';
 
 export default function App() {
+  const [dataset, setDataset] = useState<DatasetName>('circles');
+  const [noise, setNoise] = useState(0.12);
   const [seed, setSeed] = useState(42);
-  const [shots, setShots] = useState(1000);
+  const [trainRatio, setTrainRatio] = useState(0.75);
+  const [rbfGamma, setRbfGamma] = useState(1.2);
+  const [svmC, setSvmC] = useState(2.0);
 
-  const bellReport = useMemo(() => {
-    const sv = createStatevector(2);
-    applyH(sv, 0);
-    applyCNOT(sv, 0, 1);
+  const split = useMemo(
+    () =>
+      createDatasetSplit({
+        name: dataset,
+        nSamples: 160,
+        noise,
+        seed,
+        trainRatio,
+      }),
+    [dataset, noise, seed, trainRatio]
+  );
 
-    const probs = getProbabilities(sv);
-    const rng = createRng(seed);
-    const counts = sampleMeasurements(sv, shots, rng);
+  const { linearModel, rbfModel, linearEval, rbfEval } = useMemo(() => {
+    const trainX = split.train.map((p) => p.x);
+    const trainY = split.train.map((p) => p.y);
+    const testX = split.test.map((p) => p.x);
+    const testY = split.test.map((p) => p.y);
 
-    return {
-      norm: normSquared(sv),
-      amplitudes: Array.from({ length: sv.dim }, (_, i) => ({
-        basis: formatBasisIndex(i, sv.numQubits),
-        amp: getAmplitude(sv, i),
-        prob: probs[i]!,
-      })),
-      zz: expectationPauliString(sv, ['Z', 'Z']),
-      xx: expectationPauliString(sv, ['X', 'X']),
-      z0: expectationPauliString(sv, ['Z', 'I']),
-      counts: Array.from(counts.entries()).sort(([a], [b]) => a.localeCompare(b)),
+    const lin = trainSVM(trainX, trainY, {
+      kernel: { type: 'linear' },
+      C: svmC,
+      seed,
+    });
+    const linTrainPred = lin.predict(trainX);
+    const linTestPred = lin.predict(testX);
+    const linEval: ModelEvaluation = {
+      modelName: 'Linear SVM (SMO)',
+      configSummary: `kernel=linear, C=${svmC.toFixed(1)}, SVs=${lin.supportVectors.length}`,
+      trainAccuracy: computeAccuracy(trainY, linTrainPred),
+      testAccuracy: computeAccuracy(testY, linTestPred),
+      trainConfusion: computeConfusionMatrix(trainY, linTrainPred),
+      testConfusion: computeConfusionMatrix(testY, linTestPred),
+      trainTimeMs: lin.trainTimeMs,
     };
-  }, [seed, shots]);
+
+    const rbf = trainSVM(trainX, trainY, {
+      kernel: { type: 'rbf', gamma: rbfGamma },
+      C: svmC,
+      seed,
+    });
+    const rbfTrainPred = rbf.predict(trainX);
+    const rbfTestPred = rbf.predict(testX);
+    const rbfEval: ModelEvaluation = {
+      modelName: 'RBF SVM (SMO)',
+      configSummary: `kernel=rbf, γ=${rbfGamma.toFixed(2)}, C=${svmC.toFixed(1)}, SVs=${rbf.supportVectors.length}`,
+      trainAccuracy: computeAccuracy(trainY, rbfTrainPred),
+      testAccuracy: computeAccuracy(testY, rbfTestPred),
+      trainConfusion: computeConfusionMatrix(trainY, rbfTrainPred),
+      testConfusion: computeConfusionMatrix(testY, rbfTestPred),
+      trainTimeMs: rbf.trainTimeMs,
+    };
+
+    return { linearModel: lin, rbfModel: rbf, linearEval: linEval, rbfEval: rbfEval };
+  }, [split, svmC, rbfGamma, seed]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
-      <div className="max-w-3xl mx-auto space-y-6">
-        <header className="border-b border-slate-800 pb-4">
-          <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">
-            Quantum Playground · Step 1 Verification
+      <div className="max-w-6xl mx-auto space-y-6">
+        <header className="border-b border-slate-800 pb-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">
+              Quantum Playground · Step 2: Data &amp; Classical Baselines
+            </div>
+            <h1 className="text-2xl font-semibold mt-1">
+              Seeded Datasets &amp; SMO Support Vector Machines
+            </h1>
+            <p className="text-sm text-slate-400 mt-1">
+              Train-only standardization (μ, σ fitted on {split.train.length} train
+              points, applied to {split.test.length} test points). Shared split across
+              all models.
+            </p>
           </div>
-          <h1 className="text-2xl font-semibold mt-1">
-            Statevector Simulator (1–10 Qubits)
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Float64Array statevector with LSB qubit-0 indexing, unitary gates,
-            Pauli-string expectation values, and seeded measurement sampling.
-          </p>
+          <div className="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
+            Scaling: μ=[{split.scaling.mean[0].toFixed(2)},{' '}
+            {split.scaling.mean[1].toFixed(2)}], σ=[{split.scaling.std[0].toFixed(2)},{' '}
+            {split.scaling.std[1].toFixed(2)}]
+          </div>
         </header>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-lg font-medium text-violet-300">
-              Live Bell State Check: |Φ⁺⟩ = (|00⟩ + |11⟩) / √2
-            </h2>
-            <div className="flex items-center gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <span className="text-slate-400">Seed:</span>
-                <input
-                  type="number"
-                  value={seed}
-                  onChange={(e) => setSeed(Number(e.target.value) || 0)}
-                  className="w-20 rounded bg-slate-800 border border-slate-700 px-2 py-1 text-slate-100"
-                />
-              </label>
-              <label className="flex items-center gap-2">
-                <span className="text-slate-400">Shots:</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={100000}
-                  value={shots}
-                  onChange={(e) =>
-                    setShots(Math.max(1, Number(e.target.value) || 1))
-                  }
-                  className="w-24 rounded bg-slate-800 border border-slate-700 px-2 py-1 text-slate-100"
-                />
-              </label>
+        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 text-sm">
+          <label className="space-y-1">
+            <span className="text-xs text-slate-400 block">Dataset</span>
+            <select
+              value={dataset}
+              onChange={(e) => setDataset(e.target.value as DatasetName)}
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100"
+            >
+              <option value="circles">Circles</option>
+              <option value="xor">XOR</option>
+              <option value="moons">Moons</option>
+            </select>
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs text-slate-400 flex justify-between">
+              <span>Noise</span>
+              <span className="font-mono text-cyan-300">{noise.toFixed(2)}</span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={0.35}
+              step={0.01}
+              value={noise}
+              onChange={(e) => setNoise(Number(e.target.value))}
+              className="w-full accent-cyan-400"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs text-slate-400 flex justify-between">
+              <span>Train Split</span>
+              <span className="font-mono text-cyan-300">
+                {Math.round(trainRatio * 100)}%
+              </span>
+            </span>
+            <input
+              type="range"
+              min={0.5}
+              max={0.9}
+              step={0.05}
+              value={trainRatio}
+              onChange={(e) => setTrainRatio(Number(e.target.value))}
+              className="w-full accent-cyan-400"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs text-slate-400 flex justify-between">
+              <span>RBF γ</span>
+              <span className="font-mono text-sky-300">{rbfGamma.toFixed(2)}</span>
+            </span>
+            <input
+              type="range"
+              min={0.1}
+              max={5.0}
+              step={0.1}
+              value={rbfGamma}
+              onChange={(e) => setRbfGamma(Number(e.target.value))}
+              className="w-full accent-sky-400"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs text-slate-400 flex justify-between">
+              <span>SVM C</span>
+              <span className="font-mono text-sky-300">{svmC.toFixed(1)}</span>
+            </span>
+            <input
+              type="range"
+              min={0.2}
+              max={10.0}
+              step={0.2}
+              value={svmC}
+              onChange={(e) => setSvmC(Number(e.target.value))}
+              className="w-full accent-sky-400"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs text-slate-400 block">Seed</span>
+            <input
+              type="number"
+              value={seed}
+              onChange={(e) => setSeed(Number(e.target.value) || 0)}
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100 font-mono"
+            />
+          </label>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+              <DecisionBoundaryPlot
+                title="Linear SVM Decision Boundary"
+                train={split.train}
+                test={split.test}
+                scoreGrid={(pts) => linearModel.decisionFunction(pts)}
+              />
             </div>
+            <MetricsCard evaluation={linearEval} accent="blue" />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-              <div className="text-slate-400 text-xs">Norm²</div>
-              <div className="font-mono text-cyan-300 mt-1">
-                {bellReport.norm.toFixed(6)}
-              </div>
+          <div className="space-y-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+              <DecisionBoundaryPlot
+                title="RBF SVM Decision Boundary"
+                train={split.train}
+                test={split.test}
+                scoreGrid={(pts) => rbfModel.decisionFunction(pts)}
+              />
             </div>
-            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-              <div className="text-slate-400 text-xs">⟨Z₀Z₁⟩</div>
-              <div className="font-mono text-cyan-300 mt-1">
-                {bellReport.zz.toFixed(4)}
-              </div>
-            </div>
-            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-              <div className="text-slate-400 text-xs">⟨X₀X₁⟩</div>
-              <div className="font-mono text-cyan-300 mt-1">
-                {bellReport.xx.toFixed(4)}
-              </div>
-            </div>
-            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-              <div className="text-slate-400 text-xs">⟨Z₀⟩</div>
-              <div className="font-mono text-cyan-300 mt-1">
-                {bellReport.z0.toFixed(4)}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4 text-sm">
-            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-              <div className="text-xs text-slate-400 mb-2">
-                Statevector Amplitudes
-              </div>
-              <div className="space-y-1 font-mono text-xs">
-                {bellReport.amplitudes.map((row) => (
-                  <div key={row.basis} className="flex justify-between">
-                    <span>|{row.basis}⟩</span>
-                    <span className="text-slate-300">
-                      {row.amp.re.toFixed(4)} {row.amp.im >= 0 ? '+' : '-'}{' '}
-                      {Math.abs(row.amp.im).toFixed(4)}i (p={row.prob.toFixed(3)})
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-              <div className="text-xs text-slate-400 mb-2">
-                Seeded Measurement Counts ({shots} shots)
-              </div>
-              <div className="space-y-1 font-mono text-xs">
-                {bellReport.counts.map(([bits, count]) => (
-                  <div key={bits} className="flex justify-between">
-                    <span>|{bits}⟩</span>
-                    <span className="text-teal-300">
-                      {count} ({((count / shots) * 100).toFixed(1)}%)
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <MetricsCard evaluation={rbfEval} accent="cyan" />
           </div>
         </section>
       </div>
