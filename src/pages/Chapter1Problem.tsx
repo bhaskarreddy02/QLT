@@ -100,6 +100,7 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
           <GlossaryTerm
             term="Linear SVM"
             definition="A Support Vector Machine that finds the widest-margin straight hyperplane separating two classes in the input space."
+            href="https://en.wikipedia.org/wiki/Support_vector_machine"
           />{' '}
           looks for a single straight line to separate two classes. On
           concentric circles, no straight line can separate the inner ring
@@ -109,6 +110,7 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
           <GlossaryTerm
             term="feature space"
             definition="A transformed coordinate space where curved patterns in the original 2D inputs become linearly separable."
+            href="https://en.wikipedia.org/wiki/Feature_(machine_learning)"
           />{' '}
           where a flat boundary becomes curved back in 2D—next, we will see how
           a quantum circuit can act as that feature map.

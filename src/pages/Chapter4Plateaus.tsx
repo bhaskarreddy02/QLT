@@ -301,11 +301,13 @@ export function Chapter4Plateaus() {
           <GlossaryTerm
             term="unbiased sample variance"
             definition="The sample variance computed with denominator M − 1 over M = 200 independent random circuit initializations."
+            href="https://en.wikipedia.org/wiki/Variance#Sample_variance"
           />{' '}
           of a first-layer gradient over {NUM_INITS} random initializations. A{' '}
           <GlossaryTerm
             term="barren plateau"
             definition="A statistical phenomenon where the variance of cost-function gradients across random initializations shrinks rapidly with qubit count and depth, making random starts hard to train."
+            href="https://en.wikipedia.org/wiki/Barren_plateau"
           />{' '}
           is a <strong>statistical property over initializations</strong>—not a
           single flat picture—where the typical gradient shrinks as system size

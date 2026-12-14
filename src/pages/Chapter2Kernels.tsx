@@ -193,6 +193,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
           <GlossaryTerm
             term="quantum feature map"
             definition="A parameterized quantum circuit U(x) that maps classical inputs x into a quantum state |φ(x)⟩."
+            href="https://en.wikipedia.org/wiki/Quantum_machine_learning"
           />{' '}
           encodes a 2D point <code className="text-blue-700 font-semibold">x</code>{' '}
           into a 2-qubit quantum state{' '}
@@ -200,6 +201,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
           <GlossaryTerm
             term="quantum kernel"
             definition="The squared overlap K(x, x′) = |⟨φ(x)|φ(x′)⟩|² between two encoded quantum states, measuring their similarity in [0, 1]."
+            href="https://en.wikipedia.org/wiki/Kernel_method"
           />{' '}
           <code className="text-indigo-700 font-semibold">
             K(x, x′) = |⟨φ(x)|φ(x′)⟩|²

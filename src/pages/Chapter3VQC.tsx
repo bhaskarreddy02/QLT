@@ -372,17 +372,20 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
           <GlossaryTerm
             term="Variational Quantum Classifier (VQC)"
             definition="A hybrid quantum-classical model where a quantum circuit's rotation angles θ are tuned by a classical optimizer (Adam) to minimize a loss function."
+            href="https://en.wikipedia.org/wiki/Quantum_machine_learning"
           />{' '}
           trains rotation angles <code className="text-blue-700 font-semibold">θ</code>{' '}
           inside a parameterized circuit using the exact{' '}
           <GlossaryTerm
             term="parameter-shift rule"
             definition="A hardware-compatible formula that computes exact derivatives of quantum expectation values by evaluating the circuit at θ ± π/2."
+            href="https://pennylane.ai/qml/glossary/parameter_shift/"
           />{' '}
           and Adam. Notice how{' '}
           <GlossaryTerm
             term="data re-uploading"
             definition="Re-encoding the input features before every variational layer, allowing shallow circuits to express higher-frequency decision boundaries."
+            href="https://en.wikipedia.org/wiki/Quantum_circuit"
           />{' '}
           lets even a shallow 2-qubit circuit represent curved boundaries—and how
           different random initializations can land in different local minima.
