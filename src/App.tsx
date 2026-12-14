@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Atom, BookOpen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { SimulationLimitationsPanel } from './components/SimulationLimitationsPanel';
 import { WelcomeOverview } from './components/WelcomeOverview';
 import { Chapter1Problem } from './pages/Chapter1Problem';
@@ -34,9 +34,11 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-xs">
-              <Atom className="w-5 h-5" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Quantum Playground photon logo"
+              className="w-9 h-9 rounded-full object-cover border border-blue-200 shadow-xs"
+            />
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-900">
                 Quantum Playground
@@ -102,9 +104,25 @@ export default function App() {
         {activeTab === 'leaderboard' && <ModelLeaderboard />}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-10 py-4 px-4 sm:px-6 text-xs text-slate-500">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
+      <footer className="border-t border-slate-200 bg-white mt-10 py-6 px-4 sm:px-6 text-xs text-slate-500">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo.jpg"
+              alt="Team FernandoIsFasterThanYou logo"
+              className="w-10 h-10 rounded-full object-cover border border-blue-200 shadow-xs shrink-0"
+            />
+            <div>
+              <div className="font-bold text-slate-900">
+                Team: FernandoIsFasterThanYou
+              </div>
+              <div className="text-slate-600">
+                24BPS1094 · Bhaskar Reddy &nbsp;|&nbsp; 24BAI1644 · Prabodh Chandra
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#e11d48] inline-block" />
               Class −1 (Coral)
@@ -113,10 +131,10 @@ export default function App() {
               <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] inline-block" />
               Class +1 (Ocean Blue)
             </span>
+            <span className="text-slate-400">
+              100% browser-computed · Seeded PRNG
+            </span>
           </div>
-          <span>
-            100% browser-computed · Seeded PRNG · Zero pre-baked results
-          </span>
         </div>
       </footer>
     </div>
