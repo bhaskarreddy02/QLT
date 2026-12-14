@@ -387,8 +387,9 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
             definition="Re-encoding the input features before every variational layer, allowing shallow circuits to express higher-frequency decision boundaries."
             href="https://en.wikipedia.org/wiki/Quantum_circuit"
           />{' '}
-          lets even a shallow 2-qubit circuit represent curved boundaries—and how
-          different random initializations can land in different local minima.
+          lets even a shallow 2-qubit circuit represent curved boundaries, and
+          shows how different random initializations can land in different local
+          minima.
         </p>
 
         {workerError && (
@@ -491,17 +492,16 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         goal="Learn how a parameterized quantum circuit is trained with exact parameter-shift gradients and Adam, and why initialization and data re-uploading matter."
         tryThis="Train on Circles with Data Re-uploading ON vs. OFF, drag the manual sliders to watch the boundary morph, and click 'Try 10 random starts' to see different local minima."
         mathContent={
-          <div className="space-y-1.5">
+          <div className="space-y-2">
+            <div className="rounded-lg bg-white border border-slate-200 px-3 py-2 font-serif text-sm text-slate-900 space-y-1">
+              <div>∂f / ∂θₖ = ½ [f(θₖ + π/2) − f(θₖ − π/2)]</div>
+              <div>ℒ(θ) = (1/N) Σᵢ (f(xᵢ; θ) − yᵢ)²</div>
+            </div>
             <p>
-              For a rotation gate <code>R(θ) = exp(-i θ P / 2)</code>, the
-              exact gradient of <code>f(x; θ) = ⟨Z₀⟩</code> is given by the{' '}
-              <strong>parameter-shift rule</strong>:{' '}
-              <code>∂f/∂θₖ = ½ [f(θₖ + π/2) − f(θₖ − π/2)]</code>.
-            </p>
-            <p>
-              With MSE loss <code>L = (1/N) Σᵢ (f(xᵢ; θ) − yᵢ)²</code>, the
-              gradient is{' '}
-              <code>∂L/∂θₖ = (2/N) Σᵢ (f(xᵢ; θ) − yᵢ) · ∂f(xᵢ; θ)/∂θₖ</code>.
+              For any Pauli rotation gate <em>R(θ) = exp(−i θ P / 2)</em>,
+              shifting <em>θₖ</em> by ±π/2 gives the exact derivative of{' '}
+              <em>f(x; θ) = ⟨Z₀⟩</em>. By the chain rule,{' '}
+              <em>∂ℒ/∂θₖ = (2/N) Σᵢ (f(xᵢ; θ) − yᵢ) · ∂f(xᵢ; θ)/∂θₖ</em>.
             </p>
           </div>
         }
@@ -717,7 +717,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
             title: 'Encode Data',
             inputTag: 'RY(x₁), RY(x₂)',
             detail:
-              'Each training point (x₁, x₂) is encoded into the 2-qubit state—once at the start, or before every layer when Data Re-uploading is ON.',
+              'Each training point (x₁, x₂) is encoded into the 2-qubit state once at the start, or before every layer when Data Re-uploading is ON.',
           },
           {
             title: 'Trainable Ansatz',

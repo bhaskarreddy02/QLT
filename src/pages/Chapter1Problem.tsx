@@ -112,7 +112,7 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
             definition="A transformed coordinate space where curved patterns in the original 2D inputs become linearly separable."
             href="https://en.wikipedia.org/wiki/Feature_(machine_learning)"
           />{' '}
-          where a flat boundary becomes curved back in 2D—next, we will see how
+          where a flat boundary becomes curved back in 2D. Next, we will see how
           a quantum circuit can act as that feature map.
         </p>
 
@@ -165,15 +165,19 @@ export function Chapter1Problem({ onNext }: Chapter1ProblemProps) {
 
       <ChapterTeachingIntro
         goal="Understand why linear classifiers fail on non-linearly separable data like concentric circles."
-        tryThis="Slide Noise from 0.00 to 0.30 and change the Seed—watch how the straight decision boundary can never enclose the inner ring."
+        tryThis="Slide Noise from 0.00 to 0.30 and change the Seed to watch how the straight decision boundary can never enclose the inner ring."
         mathContent={
-          <p>
-            A linear SVM predicts <code>sign(w₁x₁ + w₂x₂ + b)</code>. The
-            decision boundary <code>w₁x₁ + w₂x₂ + b = 0</code> is always a
-            hyperplane (a straight line in 2D), whereas separating concentric
-            circles requires a quadratic boundary like{' '}
-            <code>x₁² + x₂² = r²</code>.
-          </p>
+          <div className="space-y-2">
+            <div className="rounded-lg bg-white border border-slate-200 px-3 py-2 font-serif text-sm text-slate-900">
+              ŷ(x) = sign(w₁x₁ + w₂x₂ + b)
+            </div>
+            <p>
+              The decision boundary <em>w₁x₁ + w₂x₂ + b = 0</em> is always a
+              straight line in 2D, whereas separating concentric circles
+              requires a non-linear boundary such as{' '}
+              <em>x₁² + x₂² = r²</em>.
+            </p>
+          </div>
         }
       />
 

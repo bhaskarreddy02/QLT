@@ -309,8 +309,8 @@ export function Chapter4Plateaus() {
             definition="A statistical phenomenon where the variance of cost-function gradients across random initializations shrinks rapidly with qubit count and depth, making random starts hard to train."
             href="https://en.wikipedia.org/wiki/Barren_plateau"
           />{' '}
-          is a <strong>statistical property over initializations</strong>—not a
-          single flat picture—where the typical gradient shrinks as system size
+          is a <strong>statistical property over initializations</strong> (not a
+          single flat picture) where the typical gradient shrinks as system size
           and depth grow, especially for a global cost vs. a local cost (
           <strong>Cerezo et al. 2021</strong>).
         </p>
@@ -406,19 +406,17 @@ export function Chapter4Plateaus() {
         goal="Observe how gradient variance across random initializations scales with qubit count, depth, and global vs. local cost functions."
         tryThis="Run the 200-init sweep with Global cost at depth L=4, then switch to Local cost with the same seed and depth and compare the log-scale variance curve."
         mathContent={
-          <div className="space-y-1.5">
+          <div className="space-y-2">
+            <div className="rounded-lg bg-white border border-slate-200 px-3 py-2 font-serif text-sm text-slate-900 space-y-1">
+              <div>C_G(θ) = 1 − |⟨0…0 | ψ(θ)⟩|²</div>
+              <div>C_L(θ) = 1 − (1/n) Σ_q P(q = |0⟩)</div>
+            </div>
             <p>
-              <strong>Global cost:</strong>{' '}
-              <code>C_G = 1 − |⟨0…0|ψ⟩|²</code>. For deep random circuits
-              approximating 2-designs, McClean et al. (2018) proved{' '}
-              <code>Var[∂C_G/∂θ₀]</code> decays exponentially in qubit count{' '}
-              <code>n</code>.
-            </p>
-            <p>
-              <strong>Local cost (Cerezo et al. 2021):</strong>{' '}
-              <code>C_L = 1 − (1/n) Σ_q P(q = |0⟩)</code>, which avoids
-              exponentially vanishing gradients at shallow depths{' '}
-              <code>L = O(log n)</code>.
+              For deep random circuits approximating 2-designs, McClean et al.
+              (2018) proved <em>Var[∂C_G/∂θ₀]</em> decays exponentially in qubit
+              count <em>n</em>. Cerezo et al. (2021) showed the local cost{' '}
+              <em>C_L</em> avoids exponential gradient decay at shallow depths{' '}
+              <em>L = O(log n)</em>.
             </p>
           </div>
         }

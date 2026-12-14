@@ -335,18 +335,17 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         goal="See how encoding 2D data into quantum states defines a similarity kernel K(x, x′) that an SVM can use alongside classical RBF."
         tryThis="Compare (a) RY angle encoding vs. (b) ZZFeatureMap on Circles and XOR. Notice that classical RBF often matches or beats the quantum kernel on these 2D tasks!"
         mathContent={
-          <div className="space-y-1.5">
+          <div className="space-y-2">
+            <div className="rounded-lg bg-white border border-slate-200 px-3 py-2 font-serif text-sm text-slate-900">
+              K(x, x′) = |⟨φ(x) | φ(x′)⟩|²
+            </div>
             <p>
-              The quantum kernel is the fidelity{' '}
-              <code>K(x, x′) = |⟨φ(x)|φ(x′)⟩|²</code>.
-            </p>
-            <p>
-              For <strong>(a) RY(x₁), RY(x₂)</strong>, the state is a product
-              state, so{' '}
-              <code>K(x, x′) = cos²((x₁ − x₁′)/2) · cos²((x₂ − x₂′)/2)</code>.
-              For <strong>(b) ZZFeatureMap</strong>, entangling{' '}
+              For <strong>(a) RY(x₁), RY(x₂)</strong>, the state is an
+              unentangled product state, so the kernel simplifies analytically to{' '}
+              <em>K(x, x′) = cos²((x₁ − x₁′)/2) · cos²((x₂ − x₂′)/2)</em>. For{' '}
+              <strong>(b) ZZFeatureMap</strong>, entangling{' '}
               <code>CNOT–RZ(2(π−x₁)(π−x₂))–CNOT</code> blocks introduce
-              correlations between features.
+              feature correlations.
             </p>
           </div>
         }
@@ -415,7 +414,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
       </section>
 
       <ChapterTeachingOutro
-        whatYouSaw="When a kernel separates the classes well, the class-sorted kernel matrix shows strong blue blocks on the diagonal and pale off-diagonal blocks. Notice that a well-tuned classical RBF SVM also solves these 2D problems accurately—a quantum kernel does not automatically outperform classical kernels."
+        whatYouSaw="When a kernel separates the classes well, the class-sorted kernel matrix shows strong blue blocks on the diagonal and pale off-diagonal blocks. Notice that a well-tuned classical RBF SVM also solves these 2D problems accurately, so a quantum kernel does not automatically outperform classical kernels."
         quiz={{
           prompt:
             'Why is the (a) RY(x₁), RY(x₂) feature map considered easy to simulate classically?',

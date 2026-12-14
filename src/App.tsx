@@ -24,6 +24,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>(1);
   const [showWelcome, setShowWelcome] = useState(true);
 
+  const selectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    setShowWelcome(false);
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-800">
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
@@ -49,7 +54,7 @@ export default function App() {
                 <button
                   key={String(tab.id)}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => selectTab(tab.id)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-blue-600 text-white shadow-xs'
@@ -78,19 +83,19 @@ export default function App() {
         {showWelcome && (
           <WelcomeOverview
             onDismiss={() => setShowWelcome(false)}
-            onNavigate={(tab) => setActiveTab(tab)}
+            onNavigate={(tab) => selectTab(tab)}
           />
         )}
         <SimulationLimitationsPanel />
 
         {activeTab === 1 && (
-          <Chapter1Problem onNext={() => setActiveTab(2)} />
+          <Chapter1Problem onNext={() => selectTab(2)} />
         )}
         {activeTab === 2 && (
-          <Chapter2Kernels onNext={() => setActiveTab(3)} />
+          <Chapter2Kernels onNext={() => selectTab(3)} />
         )}
         {activeTab === 3 && (
-          <Chapter3VQC onNext={() => setActiveTab(4)} />
+          <Chapter3VQC onNext={() => selectTab(4)} />
         )}
         {activeTab === 4 && <Chapter4Plateaus />}
         {activeTab === 'explorer' && <CircuitExplorer />}

@@ -294,7 +294,7 @@ export function CircuitExplorer() {
               Interactive Schematic · Quantum Circuit Explorer
             </span>
             <h2 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
-              Click any wire slot to place gates—just like a schematic editor
+              Click any wire slot to place gates, just like a schematic editor
             </h2>
           </div>
 

@@ -16,7 +16,7 @@ export function SimulationLimitationsPanel() {
             Simulation Limitations
           </span>
           <span className="hidden sm:inline text-slate-600">
-            — Ideal noiseless statevector math in your browser (1–10 qubits); no
+            Ideal noiseless statevector math in your browser (1 to 10 qubits); no
             hardware noise or quantum advantage claimed.
           </span>
         </div>
