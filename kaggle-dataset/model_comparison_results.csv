@@ -1,0 +1,13 @@
+dataset,model,config,train_accuracy,test_accuracy,train_time_ms
+circles,Linear SVM,kernel=linear C=2.0,0.6133,0.6800,4.92
+circles,RBF SVM,kernel=rbf gamma=1.2 C=2.0,1.0000,1.0000,1.26
+circles,Quantum Kernel SVM,ZZFeatureMap reps=2 C=2.0,0.6800,0.3200,5.70
+circles,VQC,depth=2 reupload=true lr=0.1 steps=35,0.8800,0.9600,49.58
+xor,Linear SVM,kernel=linear C=2.0,0.4933,0.5200,0.25
+xor,RBF SVM,kernel=rbf gamma=1.2 C=2.0,1.0000,0.9600,0.33
+xor,Quantum Kernel SVM,ZZFeatureMap reps=2 C=2.0,0.5467,0.4400,1.23
+xor,VQC,depth=2 reupload=true lr=0.1 steps=35,0.4533,0.6000,38.18
+moons,Linear SVM,kernel=linear C=2.0,0.8133,0.7200,0.47
+moons,RBF SVM,kernel=rbf gamma=1.2 C=2.0,0.9867,1.0000,0.31
+moons,Quantum Kernel SVM,ZZFeatureMap reps=2 C=2.0,0.5867,0.7200,0.76
+moons,VQC,depth=2 reupload=true lr=0.1 steps=35,0.7600,0.8000,39.12
