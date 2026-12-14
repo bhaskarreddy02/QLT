@@ -4,6 +4,7 @@ import { SimulationLimitationsPanel } from './components/SimulationLimitationsPa
 import { Chapter1Problem } from './pages/Chapter1Problem';
 import { Chapter2Kernels } from './pages/Chapter2Kernels';
 import { Chapter3VQC } from './pages/Chapter3VQC';
+import { Chapter4Plateaus } from './pages/Chapter4Plateaus';
 
 type ChapterId = 1 | 2 | 3 | 4;
 
@@ -11,7 +12,7 @@ const CHAPTERS: readonly { id: ChapterId; label: string; ready: boolean }[] = [
   { id: 1, label: '1. The Problem', ready: true },
   { id: 2, label: '2. Quantum Kernels', ready: true },
   { id: 3, label: '3. Variational Circuits', ready: true },
-  { id: 4, label: '4. Barren Plateaus', ready: false },
+  { id: 4, label: '4. Barren Plateaus', ready: true },
 ];
 
 export default function App() {
@@ -72,20 +73,7 @@ export default function App() {
           <Chapter3VQC onNext={() => setActiveChapter(4)} />
         )}
 
-        {activeChapter > 3 && (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-8 text-center space-y-2">
-            <p className="text-sm font-medium text-slate-200">
-              Chapter {activeChapter} will be implemented in the next step.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveChapter(1)}
-              className="text-xs text-cyan-400 hover:underline cursor-pointer"
-            >
-              Return to Chapter 1
-            </button>
-          </div>
-        )}
+        {activeChapter === 4 && <Chapter4Plateaus />}
       </main>
     </div>
   );
