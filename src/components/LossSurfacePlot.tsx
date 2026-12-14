@@ -63,10 +63,15 @@ export function LossSurfacePlot({
         x: axisVals,
         y: axisVals,
         z: zMatrix,
-        colorscale: 'Viridis',
+        colorscale: [
+          [0, '#eff6ff'],
+          [0.35, '#93c5fd'],
+          [0.7, '#2563eb'],
+          [1, '#1e3a8a'],
+        ],
         colorbar: {
-          title: { text: 'MSE', font: { color: '#cbd5e1', size: 10 } },
-          tickfont: { color: '#94a3b8', size: 9 },
+          title: { text: 'MSE', font: { color: '#334155', size: 10 } },
+          tickfont: { color: '#475569', size: 9 },
           thickness: 12,
         },
         hovertemplate: 'θₐ=%{x:.2f}, θ_b=%{y:.2f}<br>MSE=%{z:.3f}<extra></extra>',
@@ -77,8 +82,8 @@ export function LossSurfacePlot({
         name: 'Path',
         x: pathA,
         y: pathB,
-        line: { color: '#f8fafc', width: 2 },
-        marker: { color: '#f8fafc', size: 4 },
+        line: { color: '#0f172a', width: 2 },
+        marker: { color: '#0f172a', size: 4 },
       },
       {
         type: 'scatter',
@@ -87,9 +92,9 @@ export function LossSurfacePlot({
         x: [currA],
         y: [currB],
         marker: {
-          color: '#22d3ee',
+          color: '#f59e0b',
           size: 10,
-          line: { color: '#0f172a', width: 1.5 },
+          line: { color: '#ffffff', width: 1.5 },
         },
       },
       {
@@ -99,10 +104,10 @@ export function LossSurfacePlot({
         x: [minA],
         y: [minB],
         marker: {
-          color: '#fb7185',
+          color: '#e11d48',
           symbol: 'star',
           size: 12,
-          line: { color: '#fff', width: 1 },
+          line: { color: '#ffffff', width: 1 },
         },
       },
     ];
@@ -110,19 +115,19 @@ export function LossSurfacePlot({
     const chartLayout: Partial<Layout> = {
       title: {
         text: `2D Loss Slice (θ${paramIdxA} vs θ${paramIdxB})`,
-        font: { color: '#e2e8f0', size: 13 },
+        font: { color: '#0f172a', size: 13 },
       },
-      paper_bgcolor: 'rgba(0,0,0,0)',
-      plot_bgcolor: '#090d16',
+      paper_bgcolor: '#ffffff',
+      plot_bgcolor: '#f8fafc',
       margin: { l: 44, r: 16, t: 36, b: 42 },
       xaxis: {
-        title: { text: `θ${paramIdxA} (rad)`, font: { color: '#94a3b8', size: 10 } },
-        tickfont: { color: '#94a3b8', size: 9 },
+        title: { text: `θ${paramIdxA} (rad)`, font: { color: '#475569', size: 10 } },
+        tickfont: { color: '#64748b', size: 9 },
         range: [-Math.PI, Math.PI],
       },
       yaxis: {
-        title: { text: `θ${paramIdxB} (rad)`, font: { color: '#94a3b8', size: 10 } },
-        tickfont: { color: '#94a3b8', size: 9 },
+        title: { text: `θ${paramIdxB} (rad)`, font: { color: '#475569', size: 10 } },
+        tickfont: { color: '#64748b', size: 9 },
         range: [-Math.PI, Math.PI],
       },
       legend: {
@@ -130,7 +135,7 @@ export function LossSurfacePlot({
         y: -0.24,
         x: 0.5,
         xanchor: 'center',
-        font: { color: '#cbd5e1', size: 9 },
+        font: { color: '#334155', size: 9 },
       },
     };
 
@@ -144,9 +149,9 @@ export function LossSurfacePlot({
   return (
     <div className="space-y-1.5">
       <PlotlyChart data={data} layout={layout} className="w-full h-72" />
-      <p className="text-[11px] text-slate-400 text-center">
+      <p className="text-[11px] text-slate-600 text-center">
         Red star marks the{' '}
-        <strong className="text-rose-300">minimum of this 2D slice</strong> (MSE{' '}
+        <strong className="text-rose-600">minimum of this 2D slice</strong> (MSE{' '}
         {sliceMinInfo.minLoss.toFixed(3)}), not the global minimum across all
         parameters.
       </p>

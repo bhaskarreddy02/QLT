@@ -16,14 +16,14 @@ export function GlossaryTerm({ term, definition }: GlossaryTermProps) {
       <span
         tabIndex={0}
         aria-describedby={tipId}
-        className="border-b border-dotted border-cyan-400/70 text-cyan-200 cursor-help focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-xs"
+        className="border-b-2 border-dotted border-blue-400 text-blue-700 font-medium cursor-help focus:outline-none focus:ring-2 focus:ring-blue-500/40 rounded-xs"
       >
         {term}
       </span>
       <span
         id={tipId}
         role="tooltip"
-        className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-xs text-slate-200 shadow-xl z-30 leading-relaxed"
+        className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-lg z-30 leading-relaxed"
       >
         {definition}
       </span>

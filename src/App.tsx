@@ -23,18 +23,18 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>(1);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-20">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300">
-              <Atom className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-xs">
+              <Atom className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base font-semibold tracking-tight text-slate-100">
+              <h1 className="text-base font-bold tracking-tight text-slate-900">
                 Quantum Playground
               </h1>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 Interactive Quantum ML Tutorial
               </p>
             </div>
@@ -48,10 +48,10 @@ export default function App() {
                   key={String(tab.id)}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border border-transparent'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-blue-50'
                   }`}
                 >
                   {tab.label}
@@ -79,16 +79,16 @@ export default function App() {
         {activeTab === 'leaderboard' && <ModelLeaderboard />}
       </main>
 
-      <footer className="border-t border-slate-800/80 mt-10 py-4 px-4 sm:px-6 text-xs text-slate-400">
+      <footer className="border-t border-slate-200 bg-white mt-10 py-4 px-4 sm:px-6 text-xs text-slate-500">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#fb7185] inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#e11d48] inline-block" />
               Class −1 (Coral)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf] inline-block" />
-              Class +1 (Teal)
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] inline-block" />
+              Class +1 (Ocean Blue)
             </span>
           </div>
           <span>

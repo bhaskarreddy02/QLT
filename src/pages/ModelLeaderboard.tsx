@@ -43,7 +43,6 @@ export function ModelLeaderboard() {
     [dataset, noise, seed]
   );
 
-  // Classical & Quantum Kernel baselines computed deterministically on identical split
   const baselineEvals = useMemo(() => {
     const trainX = split.train.map((p) => p.x);
     const trainY = split.train.map((p) => p.y);
@@ -187,13 +186,13 @@ export function ModelLeaderboard() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">
+            <span className="inline-block rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
               Fair Benchmark · Classical vs. Quantum Leaderboard
             </span>
-            <h2 className="text-xl font-semibold text-slate-100 mt-1">
+            <h2 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
               Identical dataset, split, and train-only scaling across all 4 models
             </h2>
           </div>
@@ -203,7 +202,7 @@ export function ModelLeaderboard() {
               type="button"
               onClick={trainVqcForLeaderboard}
               disabled={isTrainingVqc}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-50 text-slate-950 font-semibold px-3.5 py-1.5 text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 text-xs transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
               {isTrainingVqc
@@ -220,7 +219,7 @@ export function ModelLeaderboard() {
                 setSeed(42);
                 setVqcEval(null);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -228,16 +227,16 @@ export function ModelLeaderboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-2 border-t border-slate-100">
           <label className="space-y-1">
-            <span className="text-slate-400 block">Dataset</span>
+            <span className="text-slate-600 font-medium block">Dataset</span>
             <select
               value={dataset}
               onChange={(e) => {
                 setDataset(e.target.value as DatasetName);
                 setVqcEval(null);
               }}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100"
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-900"
             >
               <option value="circles">Circles</option>
               <option value="xor">XOR</option>
@@ -246,9 +245,9 @@ export function ModelLeaderboard() {
           </label>
 
           <label className="space-y-1">
-            <span className="text-slate-400 flex justify-between">
+            <span className="text-slate-600 font-medium flex justify-between">
               <span>Noise</span>
-              <span className="font-mono text-cyan-300">{noise.toFixed(2)}</span>
+              <span className="font-mono text-blue-700">{noise.toFixed(2)}</span>
             </span>
             <input
               type="range"
@@ -260,12 +259,12 @@ export function ModelLeaderboard() {
                 setNoise(Number(e.target.value));
                 setVqcEval(null);
               }}
-              className="w-full accent-cyan-400"
+              className="w-full"
             />
           </label>
 
           <label className="space-y-1">
-            <span className="text-slate-400 block">Seed</span>
+            <span className="text-slate-600 font-medium block">Seed</span>
             <input
               type="number"
               value={seed}
@@ -273,15 +272,15 @@ export function ModelLeaderboard() {
                 setSeed(Number(e.target.value) || 0);
                 setVqcEval(null);
               }}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 font-mono text-slate-100"
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 font-mono text-slate-900"
             />
           </label>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 overflow-x-auto">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-5 overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="text-slate-400 border-b border-slate-800">
+          <thead className="text-slate-500 border-b border-slate-200">
             <tr>
               <th className="py-2 pr-3">Rank</th>
               <th className="py-2 pr-3">Model</th>
@@ -292,27 +291,27 @@ export function ModelLeaderboard() {
               <th className="py-2">Time</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
+          <tbody className="divide-y divide-slate-100">
             {rows.map((r, i) => (
               <tr key={r.modelName}>
-                <td className="py-2.5 pr-3 font-mono text-slate-400">#{i + 1}</td>
-                <td className="py-2.5 pr-3 font-semibold text-slate-100">
+                <td className="py-2.5 pr-3 font-mono text-slate-500">#{i + 1}</td>
+                <td className="py-2.5 pr-3 font-semibold text-slate-900">
                   {r.modelName}
                 </td>
-                <td className="py-2.5 pr-3 font-mono text-slate-400">
+                <td className="py-2.5 pr-3 font-mono text-slate-500">
                   {r.configSummary}
                 </td>
-                <td className="py-2.5 pr-3 font-mono text-slate-200">
+                <td className="py-2.5 pr-3 font-mono text-slate-700">
                   {(r.trainAccuracy * 100).toFixed(1)}%
                 </td>
-                <td className="py-2.5 pr-3 font-mono font-semibold text-cyan-300">
+                <td className="py-2.5 pr-3 font-mono font-semibold text-blue-700">
                   {(r.testAccuracy * 100).toFixed(1)}%
                 </td>
-                <td className="py-2.5 pr-3 font-mono text-slate-300">
+                <td className="py-2.5 pr-3 font-mono text-slate-600">
                   {r.testConfusion.tn}/{r.testConfusion.fp}/{r.testConfusion.fn}/
                   {r.testConfusion.tp}
                 </td>
-                <td className="py-2.5 font-mono text-slate-400">
+                <td className="py-2.5 font-mono text-slate-500">
                   {r.trainTimeMs.toFixed(1)} ms
                 </td>
               </tr>
@@ -320,7 +319,7 @@ export function ModelLeaderboard() {
           </tbody>
         </table>
         {!vqcEval && (
-          <p className="text-xs text-slate-400 mt-3">
+          <p className="text-xs text-slate-500 mt-3">
             Click <strong>Train VQC &amp; Compare</strong> to run the Variational
             Quantum Classifier in a Web Worker and include it in the ranking.
           </p>

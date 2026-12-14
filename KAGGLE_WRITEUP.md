@@ -1,8 +1,8 @@
 # Kaggle Writeup Draft — Quantum Playground
 
 ## Links
-- **Live Demo:** `<ADD_VERCEL_URL_HERE>`
-- **Source Repository:** `<ADD_GITHUB_REPO_URL_HERE>`
+- **Live Demo:** https://quantumai-puce.vercel.app/
+- **Source Repository:** https://github.com/bhaskarreddy02/QLT
 
 ---
 

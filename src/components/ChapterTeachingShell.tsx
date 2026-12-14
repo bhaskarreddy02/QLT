@@ -28,43 +28,43 @@ export function ChapterTeachingIntro({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-3.5 flex items-start gap-2.5">
-          <BookOpen className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 flex items-start gap-2.5">
+          <BookOpen className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
           <div className="text-xs leading-relaxed">
-            <span className="font-semibold text-cyan-200 uppercase tracking-wider block mb-0.5">
+            <span className="font-semibold text-blue-900 uppercase tracking-wider block mb-0.5">
               Learning Objective
             </span>
-            <span className="text-slate-300">{goal}</span>
+            <span className="text-slate-700">{goal}</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-3.5 flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div className="text-xs leading-relaxed">
-            <span className="font-semibold text-violet-200 uppercase tracking-wider block mb-0.5">
+            <span className="font-semibold text-amber-900 uppercase tracking-wider block mb-0.5">
               Try This
             </span>
-            <span className="text-slate-300">{tryThis}</span>
+            <span className="text-slate-700">{tryThis}</span>
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
         <button
           type="button"
           onClick={() => setShowMath((v) => !v)}
           aria-expanded={showMath}
-          className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-medium text-slate-300 hover:text-slate-100 cursor-pointer"
+          className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-50/50 rounded-xl transition-colors cursor-pointer"
         >
           <span>{mathTitle}</span>
           {showMath ? (
-            <ChevronUp className="w-4 h-4 text-slate-400" />
+            <ChevronUp className="w-4 h-4 text-blue-600" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400" />
+            <ChevronDown className="w-4 h-4 text-blue-600" />
           )}
         </button>
         {showMath && (
-          <div className="border-t border-slate-800 px-4 py-3 text-xs text-slate-300 leading-relaxed space-y-2">
+          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-700 leading-relaxed space-y-2 bg-slate-50/60 rounded-b-xl">
             {mathContent}
           </div>
         )}
@@ -90,33 +90,33 @@ export function ChapterTeachingOutro({ whatYouSaw, quiz }: ChapterOutroProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div className="rounded-xl border border-teal-500/25 bg-teal-500/5 p-4 flex items-start gap-3">
-        <Lightbulb className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed space-y-1">
-          <span className="font-semibold text-teal-200 uppercase tracking-wider block">
+      <div className="rounded-xl border border-blue-200 bg-white p-5 shadow-xs flex items-start gap-3 border-l-4 border-l-blue-600">
+        <Lightbulb className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+        <div className="text-xs leading-relaxed space-y-1.5">
+          <span className="font-semibold text-blue-900 uppercase tracking-wider block">
             What You Just Saw
           </span>
-          <p className="text-slate-300">{whatYouSaw}</p>
+          <p className="text-slate-700 text-sm leading-relaxed">{whatYouSaw}</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-200 uppercase tracking-wider">
-          <HelpCircle className="w-4 h-4 text-cyan-400" />
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 uppercase tracking-wider">
+          <HelpCircle className="w-4 h-4 text-blue-600" />
           <span>Knowledge Check</span>
         </div>
-        <p className="text-xs text-slate-200 font-medium">{quiz.prompt}</p>
+        <p className="text-xs text-slate-800 font-medium">{quiz.prompt}</p>
         <div className="space-y-1.5">
           {quiz.options.map((opt, idx) => {
             const isChosen = selected === idx;
             const isCorrect = idx === quiz.correctIndex;
             let cls =
-              'border-slate-700 bg-slate-950/70 text-slate-300 hover:bg-slate-800';
+              'border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-200';
             if (selected !== null) {
               if (isCorrect) {
-                cls = 'border-teal-500/50 bg-teal-500/15 text-teal-200';
+                cls = 'border-emerald-300 bg-emerald-50 text-emerald-900 font-medium';
               } else if (isChosen) {
-                cls = 'border-rose-500/50 bg-rose-500/15 text-rose-200';
+                cls = 'border-rose-300 bg-rose-50 text-rose-900';
               }
             }
             return (
@@ -128,17 +128,17 @@ export function ChapterTeachingOutro({ whatYouSaw, quiz }: ChapterOutroProps) {
               >
                 <span>{opt}</span>
                 {selected !== null && isCorrect && (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 )}
                 {selected !== null && isChosen && !isCorrect && (
-                  <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                  <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
                 )}
               </button>
             );
           })}
         </div>
         {selected !== null && (
-          <p className="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 leading-relaxed">
+          <p className="text-xs text-slate-700 bg-blue-50/60 border border-blue-100 rounded-lg p-3 leading-relaxed">
             {quiz.explanation}
           </p>
         )}

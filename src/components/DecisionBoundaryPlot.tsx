@@ -6,17 +6,16 @@ import { PlotlyChart } from './PlotlyChart';
 
 /**
  * Consistent class colors across the entire application:
- * Class -1: Coral (#fb7185)
- * Class +1: Teal (#2dd4bf)
+ * Class -1: Warm Coral (#e11d48)
+ * Class +1: Solid Ocean Blue (#0284c7)
  */
-export const CLASS_NEG_COLOR = '#fb7185';
-export const CLASS_POS_COLOR = '#2dd4bf';
+export const CLASS_NEG_COLOR = '#e11d48';
+export const CLASS_POS_COLOR = '#0284c7';
 
 interface DecisionBoundaryPlotProps {
   title: string;
   train: readonly LabeledPoint[];
   test: readonly LabeledPoint[];
-  /** Evaluates decision scores for a batch of 2D grid points. */
   scoreGrid: (gridPoints: readonly Point2D[]) => number[];
   gridResolution?: number;
   className?: string;
@@ -90,9 +89,9 @@ export function DecisionBoundaryPlot({
         zmin: -maxAbs,
         zmax: maxAbs,
         colorscale: [
-          [0, 'rgba(251, 113, 133, 0.38)'],
-          [0.5, 'rgba(15, 23, 42, 0.15)'],
-          [1, 'rgba(45, 212, 191, 0.38)'],
+          [0, 'rgba(225, 29, 72, 0.22)'],
+          [0.5, 'rgba(248, 250, 252, 0.45)'],
+          [1, 'rgba(2, 132, 199, 0.22)'],
         ],
         contours: {
           coloring: 'heatmap',
@@ -113,7 +112,7 @@ export function DecisionBoundaryPlot({
           coloring: 'none',
         },
         line: {
-          color: '#e2e8f0',
+          color: '#0f172a',
           width: 2,
           dash: 'solid',
         },
@@ -130,7 +129,7 @@ export function DecisionBoundaryPlot({
         marker: {
           color: CLASS_NEG_COLOR,
           size: 7,
-          line: { color: '#0f172a', width: 1 },
+          line: { color: '#ffffff', width: 1 },
         },
       },
       {
@@ -142,7 +141,7 @@ export function DecisionBoundaryPlot({
         marker: {
           color: CLASS_POS_COLOR,
           size: 7,
-          line: { color: '#0f172a', width: 1 },
+          line: { color: '#ffffff', width: 1 },
         },
       },
       {
@@ -155,7 +154,7 @@ export function DecisionBoundaryPlot({
           color: CLASS_NEG_COLOR,
           symbol: 'diamond-open',
           size: 8,
-          line: { color: CLASS_NEG_COLOR, width: 1.5 },
+          line: { color: CLASS_NEG_COLOR, width: 1.8 },
         },
       },
       {
@@ -168,7 +167,7 @@ export function DecisionBoundaryPlot({
           color: CLASS_POS_COLOR,
           symbol: 'diamond-open',
           size: 8,
-          line: { color: CLASS_POS_COLOR, width: 1.5 },
+          line: { color: CLASS_POS_COLOR, width: 1.8 },
         },
       },
     ];
@@ -176,23 +175,23 @@ export function DecisionBoundaryPlot({
     const chartLayout: Partial<Layout> = {
       title: {
         text: title,
-        font: { color: '#e2e8f0', size: 13 },
+        font: { color: '#0f172a', size: 13 },
       },
-      paper_bgcolor: 'rgba(0,0,0,0)',
-      plot_bgcolor: '#090d16',
+      paper_bgcolor: '#ffffff',
+      plot_bgcolor: '#f8fafc',
       margin: { l: 42, r: 16, t: 38, b: 38 },
       xaxis: {
-        title: { text: 'x₁ (scaled)', font: { color: '#94a3b8', size: 11 } },
-        tickfont: { color: '#94a3b8', size: 10 },
-        gridcolor: '#1e293b',
-        zerolinecolor: '#334155',
+        title: { text: 'x₁ (scaled)', font: { color: '#475569', size: 11 } },
+        tickfont: { color: '#64748b', size: 10 },
+        gridcolor: '#e2e8f0',
+        zerolinecolor: '#cbd5e1',
         range: [x0Min, x0Max],
       },
       yaxis: {
-        title: { text: 'x₂ (scaled)', font: { color: '#94a3b8', size: 11 } },
-        tickfont: { color: '#94a3b8', size: 10 },
-        gridcolor: '#1e293b',
-        zerolinecolor: '#334155',
+        title: { text: 'x₂ (scaled)', font: { color: '#475569', size: 11 } },
+        tickfont: { color: '#64748b', size: 10 },
+        gridcolor: '#e2e8f0',
+        zerolinecolor: '#cbd5e1',
         range: [x1Min, x1Max],
       },
       legend: {
@@ -200,7 +199,7 @@ export function DecisionBoundaryPlot({
         y: -0.22,
         x: 0.5,
         xanchor: 'center',
-        font: { color: '#cbd5e1', size: 10 },
+        font: { color: '#334155', size: 10 },
       },
     };
 

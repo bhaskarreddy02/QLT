@@ -99,7 +99,6 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
     [dataset, seed]
   );
 
-  // Reset parameters & optimizer state whenever depth, seed, dataset, or reupload changes
   const resetParameters = (
     nextDepth = depth,
     nextSeed = seed,
@@ -135,7 +134,6 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
     if (sliceAxisB >= fresh.length) setSliceAxisB(Math.min(1, fresh.length - 1));
   };
 
-  // Initialize initial loss once on mount
   useEffect(() => {
     const initLoss = computeVqcMseLoss(split.train, params, config);
     setLossHistory([initLoss]);
@@ -143,7 +141,6 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Manage Web Worker lifecycle
   useEffect(() => {
     const worker = new Worker(
       new URL('../workers/vqc.worker.ts', import.meta.url),
@@ -288,28 +285,28 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         mode: 'lines+markers',
         x: lossHistory.map((_, idx) => idx),
         y: lossHistory,
-        line: { color: '#a78bfa', width: 2 },
-        marker: { color: '#22d3ee', size: 4 },
+        line: { color: '#2563eb', width: 2.5 },
+        marker: { color: '#1d4ed8', size: 5 },
         name: 'Train MSE',
       },
     ];
     const layout: Partial<Layout> = {
       title: {
         text: `Training MSE Loss (Step ${Math.max(0, lossHistory.length - 1)})`,
-        font: { color: '#e2e8f0', size: 13 },
+        font: { color: '#0f172a', size: 13 },
       },
-      paper_bgcolor: 'rgba(0,0,0,0)',
-      plot_bgcolor: '#090d16',
+      paper_bgcolor: '#ffffff',
+      plot_bgcolor: '#f8fafc',
       margin: { l: 46, r: 16, t: 36, b: 36 },
       xaxis: {
-        title: { text: 'Adam Step', font: { color: '#94a3b8', size: 10 } },
-        tickfont: { color: '#94a3b8', size: 9 },
-        gridcolor: '#1e293b',
+        title: { text: 'Adam Step', font: { color: '#475569', size: 10 } },
+        tickfont: { color: '#64748b', size: 9 },
+        gridcolor: '#e2e8f0',
       },
       yaxis: {
-        title: { text: 'MSE Loss', font: { color: '#94a3b8', size: 10 } },
-        tickfont: { color: '#94a3b8', size: 9 },
-        gridcolor: '#1e293b',
+        title: { text: 'MSE Loss', font: { color: '#475569', size: 10 } },
+        tickfont: { color: '#64748b', size: 9 },
+        gridcolor: '#e2e8f0',
         rangemode: 'tozero',
       },
     };
@@ -318,6 +315,173 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-block rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
+              Chapter 3 · Train a Variational Circuit
+            </span>
+            <h2 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
+              Parameter-shift gradients &amp; Adam optimization
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleToggleTrain}
+              disabled={isRunning10Starts}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+            >
+              {isTraining ? (
+                <>
+                  <Pause className="w-3.5 h-3.5" /> Pause
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5" /> Train
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleStep}
+              disabled={isTraining || isRunning10Starts}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 px-3 py-2 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+            >
+              <StepForward className="w-3.5 h-3.5" />
+              Single Step
+            </button>
+
+            <button
+              type="button"
+              onClick={() => resetParameters()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <p className="text-sm text-slate-600 leading-relaxed max-w-4xl">
+          Instead of a fixed kernel, a{' '}
+          <GlossaryTerm
+            term="Variational Quantum Classifier (VQC)"
+            definition="A hybrid quantum-classical model where a quantum circuit's rotation angles θ are tuned by a classical optimizer (Adam) to minimize a loss function."
+          />{' '}
+          trains rotation angles <code className="text-blue-700 font-semibold">θ</code>{' '}
+          inside a parameterized circuit using the exact{' '}
+          <GlossaryTerm
+            term="parameter-shift rule"
+            definition="A hardware-compatible formula that computes exact derivatives of quantum expectation values by evaluating the circuit at θ ± π/2."
+          />{' '}
+          and Adam. Notice how{' '}
+          <GlossaryTerm
+            term="data re-uploading"
+            definition="Re-encoding the input features before every variational layer, allowing shallow circuits to express higher-frequency decision boundaries."
+          />{' '}
+          lets even a shallow 2-qubit circuit represent curved boundaries—and how
+          different random initializations can land in different local minima.
+        </p>
+
+        {workerError && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+            Worker error: {workerError}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm pt-2 border-t border-slate-100">
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 block">Dataset</span>
+            <select
+              value={dataset}
+              onChange={(e) => {
+                const next = e.target.value as DatasetName;
+                setDataset(next);
+                resetParameters(depth, seed, reupload, next);
+              }}
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-900"
+            >
+              <option value="circles">Circles</option>
+              <option value="xor">XOR</option>
+              <option value="moons">Moons</option>
+            </select>
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 flex justify-between">
+              <span>Circuit Depth (L)</span>
+              <span className="font-mono font-semibold text-blue-700">
+                {depth} ({depth * 4} params)
+              </span>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={6}
+              step={1}
+              value={depth}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                setDepth(next);
+                resetParameters(next, seed, reupload, dataset);
+              }}
+              className="w-full"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 flex justify-between">
+              <span>Learning Rate</span>
+              <span className="font-mono font-semibold text-blue-700">
+                {lr.toFixed(2)}
+              </span>
+            </span>
+            <input
+              type="range"
+              min={0.01}
+              max={0.25}
+              step={0.01}
+              value={lr}
+              onChange={(e) => setLr(Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 block">Seed</span>
+            <input
+              type="number"
+              value={seed}
+              onChange={(e) => {
+                const next = Number(e.target.value) || 0;
+                setSeed(next);
+                resetParameters(depth, next, reupload, dataset);
+              }}
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-900 font-mono"
+            />
+          </label>
+
+          <label className="flex items-center gap-2.5 pt-5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={reupload}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setReupload(next);
+                resetParameters(depth, seed, next, dataset);
+              }}
+              className="w-4 h-4 accent-blue-600 rounded"
+            />
+            <span className="text-xs text-slate-800 font-medium">
+              Data Re-uploading
+            </span>
+          </label>
+        </div>
+      </div>
+
       <ChapterTeachingIntro
         goal="Learn how a parameterized quantum circuit is trained with exact parameter-shift gradients and Adam, and why initialization and data re-uploading matter."
         tryThis="Train on Circles with Data Re-uploading ON vs. OFF, drag the manual sliders to watch the boundary morph, and click 'Try 10 random starts' to see different local minima."
@@ -338,177 +502,10 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         }
       />
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-violet-400">
-              Chapter 3 · Train a Variational Circuit
-            </span>
-            <h2 className="text-xl font-semibold text-slate-100 mt-1">
-              Parameter-shift gradients &amp; Adam optimization
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleToggleTrain}
-              disabled={isRunning10Starts}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-semibold px-3.5 py-1.5 text-xs transition-colors cursor-pointer"
-            >
-              {isTraining ? (
-                <>
-                  <Pause className="w-3.5 h-3.5" /> Pause
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5" /> Train
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleStep}
-              disabled={isTraining || isRunning10Starts}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
-            >
-              <StepForward className="w-3.5 h-3.5" />
-              Single Step
-            </button>
-
-            <button
-              type="button"
-              onClick={() => resetParameters()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-200 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <p className="text-sm text-slate-300 leading-relaxed max-w-4xl">
-          Instead of a fixed kernel, a{' '}
-          <GlossaryTerm
-            term="Variational Quantum Classifier (VQC)"
-            definition="A hybrid quantum-classical model where a quantum circuit's rotation angles θ are tuned by a classical optimizer (Adam) to minimize a loss function."
-          />{' '}
-          trains rotation angles <code className="text-cyan-300">θ</code> inside
-          a parameterized circuit using the exact{' '}
-          <GlossaryTerm
-            term="parameter-shift rule"
-            definition="A hardware-compatible formula that computes exact derivatives of quantum expectation values by evaluating the circuit at θ ± π/2."
-          />{' '}
-          and Adam. Notice how{' '}
-          <GlossaryTerm
-            term="data re-uploading"
-            definition="Re-encoding the input features before every variational layer, allowing shallow circuits to express higher-frequency decision boundaries."
-          />{' '}
-          lets even a shallow 2-qubit circuit represent curved boundaries—and how
-          different random initializations can land in different local minima.
-        </p>
-
-        {workerError && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-            Worker error: {workerError}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm pt-1">
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 block">Dataset</span>
-            <select
-              value={dataset}
-              onChange={(e) => {
-                const next = e.target.value as DatasetName;
-                setDataset(next);
-                resetParameters(depth, seed, reupload, next);
-              }}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100"
-            >
-              <option value="circles">Circles</option>
-              <option value="xor">XOR</option>
-              <option value="moons">Moons</option>
-            </select>
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 flex justify-between">
-              <span>Circuit Depth (L)</span>
-              <span className="font-mono text-violet-300">
-                {depth} ({depth * 4} params)
-              </span>
-            </span>
-            <input
-              type="range"
-              min={1}
-              max={6}
-              step={1}
-              value={depth}
-              onChange={(e) => {
-                const next = Number(e.target.value);
-                setDepth(next);
-                resetParameters(next, seed, reupload, dataset);
-              }}
-              className="w-full accent-violet-400"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 flex justify-between">
-              <span>Learning Rate</span>
-              <span className="font-mono text-cyan-300">{lr.toFixed(2)}</span>
-            </span>
-            <input
-              type="range"
-              min={0.01}
-              max={0.25}
-              step={0.01}
-              value={lr}
-              onChange={(e) => setLr(Number(e.target.value))}
-              className="w-full accent-cyan-400"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 block">Seed</span>
-            <input
-              type="number"
-              value={seed}
-              onChange={(e) => {
-                const next = Number(e.target.value) || 0;
-                setSeed(next);
-                resetParameters(depth, next, reupload, dataset);
-              }}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100 font-mono"
-            />
-          </label>
-
-          <label className="flex items-center gap-2.5 pt-5 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={reupload}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setReupload(next);
-                resetParameters(depth, seed, next, dataset);
-              }}
-              className="w-4 h-4 accent-violet-400 rounded"
-            />
-            <span className="text-xs text-slate-200 font-medium">
-              Data Re-uploading
-            </span>
-          </label>
-        </div>
-      </div>
-
-      {/* Live Circuit Diagram */}
       <CircuitDiagram depth={depth} reupload={reupload} params={params} />
 
-      {/* Decision Boundary, Loss Curve, and Metrics */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3">
           <DecisionBoundaryPlot
             title="Live VQC Decision Boundary"
             train={split.train}
@@ -519,7 +516,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
           />
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3">
           <PlotlyChart
             data={lossData}
             layout={lossLayout}
@@ -530,14 +527,13 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         <MetricsCard evaluation={vqcEval} accent="violet" />
       </section>
 
-      {/* Manual Parameter Sliders & 2D Loss Surface */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900">
               Manual Parameter Sliders (drag to update boundary live)
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-slate-500">
               [-π, π]
             </span>
           </div>
@@ -548,11 +544,11 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
               const gateLabel = gateNames[idx % 4];
               return (
                 <label key={idx} className="space-y-1 text-xs">
-                  <span className="flex justify-between text-slate-400">
+                  <span className="flex justify-between text-slate-600">
                     <span>
                       θ{idx} (L{layer} {gateLabel})
                     </span>
-                    <span className="font-mono text-cyan-300">
+                    <span className="font-mono font-semibold text-blue-700">
                       {val.toFixed(2)}
                     </span>
                   </span>
@@ -570,7 +566,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
                         return copy;
                       });
                     }}
-                    className="w-full accent-violet-400"
+                    className="w-full"
                   />
                 </label>
               );
@@ -578,16 +574,16 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900">
               2D Loss Surface Slice
             </h3>
             <div className="flex items-center gap-2 text-xs">
               <select
                 value={sliceAxisA}
                 onChange={(e) => setSliceAxisA(Number(e.target.value))}
-                className="rounded bg-slate-950 border border-slate-700 px-2 py-1 text-slate-100 font-mono"
+                className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-900 font-mono"
                 aria-label="Slice axis A"
               >
                 {params.map((_, i) => (
@@ -596,11 +592,11 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
                   </option>
                 ))}
               </select>
-              <span className="text-slate-400">vs</span>
+              <span className="text-slate-500">vs</span>
               <select
                 value={sliceAxisB}
                 onChange={(e) => setSliceAxisB(Number(e.target.value))}
-                className="rounded bg-slate-950 border border-slate-700 px-2 py-1 text-slate-100 font-mono"
+                className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-900 font-mono"
                 aria-label="Slice axis B"
               >
                 {params.map((_, i) => (
@@ -623,14 +619,13 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         </div>
       </section>
 
-      {/* Try 10 Random Starts */}
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-xs p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900">
               Sensitivity to Initialization
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Runs 10 independent seeded initializations (35 Adam steps each) in
               a Web Worker to compare final MSE losses.
             </p>
@@ -639,7 +634,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
             type="button"
             onClick={handle10RandomStarts}
             disabled={isTraining || isRunning10Starts}
-            className="inline-flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/15 hover:bg-violet-500/25 disabled:opacity-50 px-3.5 py-2 text-xs font-medium text-violet-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
             {isRunning10Starts
@@ -649,9 +644,9 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         </div>
 
         {isRunning10Starts && (
-          <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-violet-400 transition-all duration-200"
+              className="h-full bg-blue-600 transition-all duration-200"
               style={{ width: `${(startsProgress / 10) * 100}%` }}
             />
           </div>
@@ -662,15 +657,15 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
             {randomStarts.map((r) => (
               <div
                 key={r.startIndex}
-                className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 space-y-1"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1"
               >
-                <div className="text-slate-400">
+                <div className="text-slate-500">
                   Run #{r.startIndex + 1} (seed {r.seed})
                 </div>
-                <div className="text-slate-300">
+                <div className="text-slate-700">
                   Init: {r.initialLoss.toFixed(3)}
                 </div>
-                <div className="text-cyan-300 font-semibold">
+                <div className="text-blue-700 font-semibold">
                   Final: {r.finalLoss.toFixed(3)}
                 </div>
               </div>
@@ -699,7 +694,7 @@ export function Chapter3VQC({ onNext }: Chapter3VQCProps) {
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-5 py-3 text-sm transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 text-sm shadow-sm transition-colors cursor-pointer"
         >
           <span>Next: Barren Plateaus</span>
           <ArrowRight className="w-4 h-4" />

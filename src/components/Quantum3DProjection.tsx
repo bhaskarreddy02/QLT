@@ -50,7 +50,6 @@ export function Quantum3DProjection({
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs);
-      // Smoothstep easing
       const eased = t * t * (3 - 2 * t);
       setAnimProgress(eased);
       if (t < 1) {
@@ -108,29 +107,29 @@ export function Quantum3DProjection({
     const chartLayout: Partial<Layout> = {
       title: {
         text: '3D Expectation-Value Projection',
-        font: { color: '#e2e8f0', size: 13 },
+        font: { color: '#0f172a', size: 13 },
       },
-      paper_bgcolor: 'rgba(0,0,0,0)',
+      paper_bgcolor: '#ffffff',
       margin: { l: 0, r: 0, t: 36, b: 0 },
       scene: {
-        bgcolor: '#090d16',
+        bgcolor: '#f8fafc',
         xaxis: {
-          title: { text: OBSERVABLE_LABELS[axisX], font: { color: '#cbd5e1', size: 11 } },
+          title: { text: OBSERVABLE_LABELS[axisX], font: { color: '#334155', size: 11 } },
           range: [-1.05, 1.05],
-          gridcolor: '#1e293b',
-          tickfont: { color: '#94a3b8', size: 9 },
+          gridcolor: '#cbd5e1',
+          tickfont: { color: '#64748b', size: 9 },
         },
         yaxis: {
-          title: { text: OBSERVABLE_LABELS[axisY], font: { color: '#cbd5e1', size: 11 } },
+          title: { text: OBSERVABLE_LABELS[axisY], font: { color: '#334155', size: 11 } },
           range: [-1.05, 1.05],
-          gridcolor: '#1e293b',
-          tickfont: { color: '#94a3b8', size: 9 },
+          gridcolor: '#cbd5e1',
+          tickfont: { color: '#64748b', size: 9 },
         },
         zaxis: {
-          title: { text: OBSERVABLE_LABELS[axisZ], font: { color: '#cbd5e1', size: 11 } },
+          title: { text: OBSERVABLE_LABELS[axisZ], font: { color: '#334155', size: 11 } },
           range: [-1.05, 1.05],
-          gridcolor: '#1e293b',
-          tickfont: { color: '#94a3b8', size: 9 },
+          gridcolor: '#cbd5e1',
+          tickfont: { color: '#64748b', size: 9 },
         },
       },
       legend: {
@@ -138,7 +137,7 @@ export function Quantum3DProjection({
         y: 0.02,
         x: 0.5,
         xanchor: 'center',
-        font: { color: '#cbd5e1', size: 10 },
+        font: { color: '#334155', size: 10 },
       },
     };
 
@@ -155,11 +154,11 @@ export function Quantum3DProjection({
             ['Z', axisZ, setAxisZ],
           ] as const).map(([label, value, setter]) => (
             <label key={label} className="flex items-center gap-1.5">
-              <span className="text-slate-400">{label}:</span>
+              <span className="text-slate-500 font-medium">{label}:</span>
               <select
                 value={value}
                 onChange={(e) => setter(e.target.value as ExpectationObservable)}
-                className="rounded bg-slate-950 border border-slate-700 px-2 py-1 text-slate-100"
+                className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 text-slate-800"
               >
                 {ALL_OBSERVABLES.map((obs) => (
                   <option key={obs} value={obs}>
@@ -174,7 +173,7 @@ export function Quantum3DProjection({
         <button
           type="button"
           onClick={trigger2Dto3D}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/15 hover:bg-violet-500/25 px-2.5 py-1 text-xs font-medium text-violet-200 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer"
         >
           <Play className="w-3 h-3" />
           Animate 2D → 3D
@@ -183,7 +182,7 @@ export function Quantum3DProjection({
 
       <PlotlyChart data={data} layout={layout} className="w-full h-72" />
 
-      <p className="text-[11px] text-slate-400 italic text-center">
+      <p className="text-[11px] text-slate-500 italic text-center">
         Note: This is a 3D projection of the quantum state, not the full Hilbert space.
       </p>
     </div>

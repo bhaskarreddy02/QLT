@@ -15,11 +15,11 @@ import {
   computeQuantumGramMatrix,
   encodeFeatureMap,
 } from '../quantum/kernel';
-import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
 import {
   ChapterTeachingIntro,
   ChapterTeachingOutro,
 } from '../components/ChapterTeachingShell';
+import { DecisionBoundaryPlot } from '../components/DecisionBoundaryPlot';
 import { GlossaryTerm } from '../components/GlossaryTerm';
 import { KernelHeatmap } from '../components/KernelHeatmap';
 import { MetricsCard } from '../components/MetricsCard';
@@ -78,7 +78,6 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
     const testX = split.test.map((p) => p.x);
     const testY = split.test.map((p) => p.y);
 
-    // 1. Linear SVM
     const lin = trainSVM(trainX, trainY, {
       kernel: { type: 'linear' },
       C: svmC,
@@ -96,7 +95,6 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
       trainTimeMs: lin.trainTimeMs,
     };
 
-    // 2. RBF SVM
     const rbf = trainSVM(trainX, trainY, {
       kernel: { type: 'rbf', gamma: rbfGamma },
       C: svmC,
@@ -114,7 +112,6 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
       trainTimeMs: rbf.trainTimeMs,
     };
 
-    // 3. Quantum Kernel SVM (cache Gram matrix & encoded train states)
     const tQ0 = performance.now();
     const states = trainX.map((x) => encodeFeatureMap(x, featureMap));
     const gram = computeQuantumGramMatrix(trainX, featureMap);
@@ -158,6 +155,173 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-block rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
+              Chapter 2 · Feature Maps &amp; Quantum Kernels
+            </span>
+            <h2 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
+              Measuring similarity in quantum state space
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDataset(DEFAULT_DATASET);
+              setNoise(DEFAULT_NOISE);
+              setSeed(DEFAULT_SEED);
+              setFeatureMapType(DEFAULT_MAP);
+              setReps(DEFAULT_REPS);
+              setRbfGamma(DEFAULT_GAMMA);
+              setSvmC(DEFAULT_C);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
+
+        <p className="text-sm text-slate-600 leading-relaxed max-w-4xl">
+          A{' '}
+          <GlossaryTerm
+            term="quantum feature map"
+            definition="A parameterized quantum circuit U(x) that maps classical inputs x into a quantum state |φ(x)⟩."
+          />{' '}
+          encodes a 2D point <code className="text-blue-700 font-semibold">x</code>{' '}
+          into a 2-qubit quantum state{' '}
+          <code className="text-blue-700 font-semibold">|φ(x)⟩</code>. The{' '}
+          <GlossaryTerm
+            term="quantum kernel"
+            definition="The squared overlap K(x, x′) = |⟨φ(x)|φ(x′)⟩|² between two encoded quantum states, measuring their similarity in [0, 1]."
+          />{' '}
+          <code className="text-indigo-700 font-semibold">
+            K(x, x′) = |⟨φ(x)|φ(x′)⟩|²
+          </code>{' '}
+          measures how much two encoded states overlap, and we feed that kernel
+          matrix into the exact same SMO solver as our classical RBF baseline.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 text-sm pt-2 border-t border-slate-100">
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 block">Dataset</span>
+            <select
+              value={dataset}
+              onChange={(e) => setDataset(e.target.value as DatasetName)}
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-900"
+            >
+              <option value="circles">Circles</option>
+              <option value="xor">XOR</option>
+              <option value="moons">Moons</option>
+            </select>
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 block">
+              Feature Map
+            </span>
+            <select
+              value={featureMapType}
+              onChange={(e) => setFeatureMapType(e.target.value as FeatureMapType)}
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-900"
+            >
+              <option value="ry_angle">(a) RY(x₁), RY(x₂)</option>
+              <option value="zz_feature_map">(b) ZZFeatureMap</option>
+            </select>
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 flex justify-between">
+              <span>ZZ Reps</span>
+              <span className="font-mono font-semibold text-blue-700">{reps}</span>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={4}
+              step={1}
+              disabled={featureMapType !== 'zz_feature_map'}
+              value={reps}
+              onChange={(e) => setReps(Number(e.target.value))}
+              className="w-full disabled:opacity-40"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 flex justify-between">
+              <span>Noise</span>
+              <span className="font-mono font-semibold text-blue-700">
+                {noise.toFixed(2)}
+              </span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={0.35}
+              step={0.01}
+              value={noise}
+              onChange={(e) => setNoise(Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 flex justify-between">
+              <span>RBF γ / SVM C</span>
+              <span className="font-mono font-semibold text-blue-700">
+                {rbfGamma.toFixed(1)} / {svmC.toFixed(1)}
+              </span>
+            </span>
+            <div className="flex gap-2">
+              <input
+                type="range"
+                min={0.2}
+                max={4.0}
+                step={0.2}
+                value={rbfGamma}
+                onChange={(e) => setRbfGamma(Number(e.target.value))}
+                className="w-1/2"
+                aria-label="RBF gamma"
+              />
+              <input
+                type="range"
+                min={0.5}
+                max={8.0}
+                step={0.5}
+                value={svmC}
+                onChange={(e) => setSvmC(Number(e.target.value))}
+                className="w-1/2"
+                aria-label="SVM C"
+              />
+            </div>
+          </label>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-slate-600 block">Seed</span>
+            <input
+              type="number"
+              value={seed}
+              onChange={(e) => setSeed(Number(e.target.value) || 0)}
+              className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-900 font-mono"
+            />
+          </label>
+        </div>
+
+        {featureMapType === 'ry_angle' && (
+          <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900">
+            <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <span>
+              <strong>Classical Tractability Note:</strong> Feature map (a){' '}
+              <code>RY(x₁) ⊗ RY(x₂)</code> creates an unentangled product state,
+              so its kernel simplifies analytically to{' '}
+              <code>cos²(Δx₁/2)·cos²(Δx₂/2)</code> and is easy to simulate
+              classically.
+            </span>
+          </div>
+        )}
+      </div>
+
       <ChapterTeachingIntro
         goal="See how encoding 2D data into quantum states defines a similarity kernel K(x, x′) that an SVM can use alongside classical RBF."
         tryThis="Compare (a) RY angle encoding vs. (b) ZZFeatureMap on Circles and XOR. Notice that classical RBF often matches or beats the quantum kernel on these 2D tasks!"
@@ -179,171 +343,9 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         }
       />
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-violet-400">
-              Chapter 2 · Feature Maps &amp; Quantum Kernels
-            </span>
-            <h2 className="text-xl font-semibold text-slate-100 mt-1">
-              Measuring similarity in quantum state space
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setDataset(DEFAULT_DATASET);
-              setNoise(DEFAULT_NOISE);
-              setSeed(DEFAULT_SEED);
-              setFeatureMapType(DEFAULT_MAP);
-              setReps(DEFAULT_REPS);
-              setRbfGamma(DEFAULT_GAMMA);
-              setSvmC(DEFAULT_C);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset
-          </button>
-        </div>
-
-        <p className="text-sm text-slate-300 leading-relaxed max-w-4xl">
-          A{' '}
-          <GlossaryTerm
-            term="quantum feature map"
-            definition="A parameterized quantum circuit U(x) that maps classical inputs x into a quantum state |φ(x)⟩."
-          />{' '}
-          encodes a 2D point <code className="text-cyan-300">x</code> into a
-          2-qubit quantum state{' '}
-          <code className="text-cyan-300">|φ(x)⟩</code>. The{' '}
-          <GlossaryTerm
-            term="quantum kernel"
-            definition="The squared overlap K(x, x′) = |⟨φ(x)|φ(x′)⟩|² between two encoded quantum states, measuring their similarity in [0, 1]."
-          />{' '}
-          <code className="text-violet-300">K(x, x′) = |⟨φ(x)|φ(x′)⟩|²</code>{' '}
-          measures how much two encoded states overlap, and we feed that kernel
-          matrix into the exact same SMO solver as our classical RBF baseline.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 text-sm pt-1">
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 block">Dataset</span>
-            <select
-              value={dataset}
-              onChange={(e) => setDataset(e.target.value as DatasetName)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100"
-            >
-              <option value="circles">Circles</option>
-              <option value="xor">XOR</option>
-              <option value="moons">Moons</option>
-            </select>
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 block">Feature Map</span>
-            <select
-              value={featureMapType}
-              onChange={(e) => setFeatureMapType(e.target.value as FeatureMapType)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100"
-            >
-              <option value="ry_angle">(a) RY(x₁), RY(x₂)</option>
-              <option value="zz_feature_map">(b) ZZFeatureMap</option>
-            </select>
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 flex justify-between">
-              <span>ZZ Reps</span>
-              <span className="font-mono text-violet-300">{reps}</span>
-            </span>
-            <input
-              type="range"
-              min={1}
-              max={4}
-              step={1}
-              disabled={featureMapType !== 'zz_feature_map'}
-              value={reps}
-              onChange={(e) => setReps(Number(e.target.value))}
-              className="w-full accent-violet-400 disabled:opacity-40"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 flex justify-between">
-              <span>Noise</span>
-              <span className="font-mono text-cyan-300">{noise.toFixed(2)}</span>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={0.35}
-              step={0.01}
-              value={noise}
-              onChange={(e) => setNoise(Number(e.target.value))}
-              className="w-full accent-cyan-400"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 flex justify-between">
-              <span>RBF γ / SVM C</span>
-              <span className="font-mono text-sky-300">
-                {rbfGamma.toFixed(1)} / {svmC.toFixed(1)}
-              </span>
-            </span>
-            <div className="flex gap-2">
-              <input
-                type="range"
-                min={0.2}
-                max={4.0}
-                step={0.2}
-                value={rbfGamma}
-                onChange={(e) => setRbfGamma(Number(e.target.value))}
-                className="w-1/2 accent-sky-400"
-                aria-label="RBF gamma"
-              />
-              <input
-                type="range"
-                min={0.5}
-                max={8.0}
-                step={0.5}
-                value={svmC}
-                onChange={(e) => setSvmC(Number(e.target.value))}
-                className="w-1/2 accent-sky-400"
-                aria-label="SVM C"
-              />
-            </div>
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs text-slate-400 block">Seed</span>
-            <input
-              type="number"
-              value={seed}
-              onChange={(e) => setSeed(Number(e.target.value) || 0)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100 font-mono"
-            />
-          </label>
-        </div>
-
-        {featureMapType === 'ry_angle' && (
-          <div className="flex items-start gap-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-200">
-            <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-            <span>
-              <strong>Classical Tractability Note:</strong> Feature map (a){' '}
-              <code>RY(x₁) ⊗ RY(x₂)</code> creates an unentangled product state,
-              so its kernel simplifies analytically to{' '}
-              <code>cos²(Δx₁/2)·cos²(Δx₂/2)</code> and is easy to simulate
-              classically.
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Side-by-side Linear, RBF, and Quantum Kernel boundaries */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="space-y-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-2.5">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3">
             <DecisionBoundaryPlot
               title="Linear SVM"
               train={split.train}
@@ -356,7 +358,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-2.5">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3">
             <DecisionBoundaryPlot
               title="Classical RBF SVM"
               train={split.train}
@@ -369,7 +371,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-2.5">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3">
             <DecisionBoundaryPlot
               title="Quantum Kernel SVM"
               train={split.train}
@@ -387,16 +389,15 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         </div>
       </section>
 
-      {/* Kernel Matrix Heatmap + 3D Expectation Projection */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-4">
           <KernelHeatmap
             gramMatrix={trainGram}
             labels={split.train.map((p) => p.y)}
           />
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs p-4">
           <Quantum3DProjection
             points={split.train}
             featureMap={featureMap}
@@ -405,7 +406,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
       </section>
 
       <ChapterTeachingOutro
-        whatYouSaw="When a kernel separates the classes well, the class-sorted kernel matrix shows bright blocks on the diagonal and dark off-diagonal blocks. Notice that a well-tuned classical RBF SVM also solves these 2D problems accurately—a quantum kernel does not automatically outperform classical kernels."
+        whatYouSaw="When a kernel separates the classes well, the class-sorted kernel matrix shows strong blue blocks on the diagonal and pale off-diagonal blocks. Notice that a well-tuned classical RBF SVM also solves these 2D problems accurately—a quantum kernel does not automatically outperform classical kernels."
         quiz={{
           prompt:
             'Why is the (a) RY(x₁), RY(x₂) feature map considered easy to simulate classically?',
@@ -424,7 +425,7 @@ export function Chapter2Kernels({ onNext }: Chapter2KernelsProps) {
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-5 py-3 text-sm transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 text-sm shadow-sm transition-colors cursor-pointer"
         >
           <span>Next: Train a Variational Circuit</span>
           <ArrowRight className="w-4 h-4" />
